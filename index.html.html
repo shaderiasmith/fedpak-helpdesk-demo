@@ -1,0 +1,2245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=1280" />
+<title>FedPak Help Desk · Resolving Lost & Delayed Holiday Orders</title>
+<style>
+  /* ---------- Roboto ---------- */
+  @font-face { font-family: "Roboto"; src: url("assets/fonts/Roboto-Light.ttf") format("truetype"); font-weight: 300; font-style: normal; font-display: swap; }
+  @font-face { font-family: "Roboto"; src: url("assets/fonts/Roboto-Regular.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
+  @font-face { font-family: "Roboto"; src: url("assets/fonts/Roboto-Italic.ttf") format("truetype"); font-weight: 400; font-style: italic; font-display: swap; }
+  @font-face { font-family: "Roboto"; src: url("assets/fonts/Roboto-Medium.ttf") format("truetype"); font-weight: 500; font-style: normal; font-display: swap; }
+  @font-face { font-family: "Roboto"; src: url("assets/fonts/Roboto-Bold.ttf") format("truetype"); font-weight: 700; font-style: normal; font-display: swap; }
+  @font-face { font-family: "Roboto"; src: url("assets/fonts/Roboto-Black.ttf") format("truetype"); font-weight: 900; font-style: normal; font-display: swap; }
+
+  /* ---------- Tokens ---------- */
+  :root {
+    --navy:    #202366;
+    --navy-2:  #2a2e7a;
+    --navy-3:  #1a1d52;
+    --indigo:  #494CCC;
+    --indigo-2:#6366d6;
+    --teal:    #14B8AD;
+    --teal-2:  #0fa097;
+    --cta:     #F8C784;
+    --cta-2:   #f0b766;
+    --ink:     #0b0c2a;
+    --ink-2:   #1f2150;
+    --paper:   #f6f7fb;
+    --paper-2: #eceffa;
+    --white:   #ffffff;
+    --line:    rgba(255,255,255,0.14);
+    --line-strong: rgba(255,255,255,0.28);
+    --good:    #14B8AD;
+    --warn:    #F8C784;
+    --bad:     #ef6a6a;
+    --shadow-1: 0 1px 2px rgba(10,12,40,.08), 0 8px 24px rgba(10,12,40,.08);
+    --shadow-2: 0 12px 40px rgba(10,12,40,.18);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Roboto", system-ui, sans-serif;
+    font-weight: 400;
+    color: var(--ink);
+    background: var(--paper);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* ---------- App shell ---------- */
+  .app {
+    min-height: 100vh;
+    display: grid;
+    grid-template-rows: 64px 1fr 56px;
+  }
+
+  .topbar {
+    background: var(--navy);
+    color: var(--white);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 28px;
+    border-bottom: 1px solid rgba(0,0,0,0.2);
+  }
+  .topbar .left { display: flex; align-items: center; gap: 18px; }
+  .topbar img.logo { height: 28px; display: block; }
+  .topbar .course-title {
+    font-weight: 500;
+    font-size: 14px;
+    letter-spacing: .02em;
+    color: rgba(255,255,255,0.78);
+    border-left: 1px solid var(--line-strong);
+    padding-left: 18px;
+  }
+  .topbar .module-pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,0.08);
+    padding: 6px 12px; border-radius: 999px;
+    font-size: 12px; font-weight: 500;
+    color: var(--white);
+    border: 1px solid var(--line-strong);
+  }
+  .topbar .module-pill .dot { width:8px; height:8px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 0 3px rgba(20,184,173,.18); }
+  .topbar .right { display: flex; align-items: center; gap: 14px; font-size: 13px; }
+  .top-progress {
+    display:flex; align-items:center; gap:10px;
+  }
+  .top-progress .bar {
+    width: 200px; height: 6px; background: rgba(255,255,255,0.14); border-radius: 999px; overflow: hidden;
+  }
+  .top-progress .fill { height: 100%; background: var(--teal); width: 0%; transition: width .4s ease; }
+
+  /* ---------- Stage ---------- */
+  .stage {
+    position: relative;
+    overflow: hidden;
+  }
+  .scene {
+    position: absolute; inset: 0;
+    overflow: auto;
+    padding: 36px 40px 60px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .25s ease;
+  }
+  .scene.active { opacity: 1; pointer-events: auto; }
+
+  .scene-inner { max-width: 1180px; margin: 0 auto; }
+
+  /* ---------- Footer / nav ---------- */
+  .footer {
+    background: var(--white);
+    border-top: 1px solid rgba(10,12,40,0.08);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 28px;
+    font-size: 13px;
+    color: rgba(11,12,42,.6);
+  }
+  .footer .crumbs { display: flex; gap: 8px; align-items: center; }
+  .footer .crumb {
+    display:inline-flex; align-items:center; gap:6px;
+    padding: 6px 10px; border-radius: 999px;
+    background: var(--paper); color: rgba(11,12,42,.7);
+    font-size: 12px; font-weight: 500;
+  }
+  .footer .crumb.active { background: var(--navy); color: white; }
+  .footer button {
+    font-family: inherit;
+    border: 0; padding: 10px 18px; border-radius: 10px;
+    background: var(--navy); color: white;
+    font-weight: 500; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 8px;
+    transition: transform .12s ease, background .12s ease;
+  }
+  .footer button:hover { background: var(--navy-2); }
+  .footer button:disabled { background: #c8cad8; color: #fff; cursor: not-allowed; }
+  .footer button.ghost { background: transparent; color: var(--navy); }
+  .footer button.ghost:hover { background: var(--paper); }
+
+  /* ---------- Typography helpers ---------- */
+  h1, h2, h3, h4 { font-family: "Roboto", sans-serif; margin: 0; color: var(--ink); }
+  h1 { font-weight: 900; font-size: 44px; line-height: 1.05; letter-spacing: -0.01em; }
+  h2 { font-weight: 900; font-size: 32px; line-height: 1.1; letter-spacing: -0.005em; }
+  h3 { font-weight: 700; font-size: 20px; line-height: 1.2; }
+  h4 { font-weight: 700; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--indigo); }
+  p  { line-height: 1.55; color: rgba(11,12,42,.78); }
+  .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--teal); }
+
+  /* ---------- Welcome / hook ---------- */
+  .welcome {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 56px;
+    align-items: center;
+    background: linear-gradient(135deg, #1b1e5a 0%, #262a78 100%);
+    color: white;
+    border-radius: 24px;
+    padding: 64px;
+    min-height: 520px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--shadow-2);
+  }
+  .welcome::after {
+    content: "";
+    position: absolute; inset: auto -160px -200px auto;
+    width: 480px; height: 480px;
+    background: radial-gradient(closest-side, rgba(20,184,173,0.22), transparent 72%);
+    filter: blur(8px);
+    pointer-events: none;
+  }
+  .welcome .eyebrow { color: var(--teal); }
+  .welcome h1 { color: white; font-size: 56px; line-height: 1.02; max-width: 14ch; }
+  .welcome h1 em { font-style: normal; color: var(--cta); }
+  .welcome p { color: rgba(255,255,255,.78); font-size: 16px; max-width: 44ch; line-height: 1.55; }
+  .welcome .meta { display:flex; gap: 32px; margin-top: 32px; flex-wrap: wrap; }
+  .welcome .meta .m b { display: block; color: white; font-weight: 700; font-size: 15px; }
+  .welcome .meta .m span { font-size: 11px; color: rgba(255,255,255,.55); letter-spacing: .08em; text-transform: uppercase; margin-top: 2px; display: block; }
+
+  .ticket-card {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.12);
+    backdrop-filter: blur(8px);
+    border-radius: 16px;
+    padding: 24px;
+    color: white;
+    position: relative;
+    z-index: 1;
+  }
+  .ticket-card .row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+  .ticket-card .badge { background: rgba(248,199,132,0.14); color: var(--cta); border: 1px solid rgba(248,199,132,.32); padding: 4px 10px; border-radius: 999px; font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+  .ticket-card .from {
+    display: flex; gap: 12px; align-items: center; padding: 4px 0 18px;
+  }
+  .ticket-card .avatar {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: linear-gradient(135deg, #f8c784, #f0a050);
+    color: var(--navy); display: grid; place-items: center;
+    font-weight: 900; font-size: 13px;
+  }
+  .ticket-card .from b { font-weight: 700; font-size: 14px; }
+  .ticket-card .from span { display: block; font-size: 12px; color: rgba(255,255,255,.55); margin-top: 1px; }
+  .ticket-card blockquote {
+    margin: 0; padding: 18px 0 0;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    font-style: normal; font-size: 15px; line-height: 1.5;
+    color: rgba(255,255,255,.9);
+  }
+  .ticket-card .meta-row { display: flex; gap: 18px; margin-top: 18px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.08); font-size: 12px; }
+  .ticket-card .meta-row div { flex: 1; }
+  .ticket-card .meta-row span { display: block; color: rgba(255,255,255,.5); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 4px; }
+  .ticket-card .meta-row b { font-weight: 600; color: white; font-size: 13px; }
+
+  .start-cta {
+    display: inline-flex; align-items: center; gap: 12px;
+    background: var(--cta);
+    color: var(--navy);
+    border: 0;
+    padding: 14px 22px;
+    border-radius: 12px;
+    font-family: inherit; font-weight: 700; font-size: 15px;
+    cursor: pointer;
+    margin-top: 28px;
+    box-shadow: 0 8px 24px rgba(248,199,132,.35);
+    transition: transform .12s ease;
+  }
+  .start-cta:hover { transform: translateY(-1px); }
+  .start-cta svg { width: 16px; height: 16px; }
+
+  /* ---------- Objectives ---------- */
+  .objectives-wrap { display: grid; grid-template-columns: 1.1fr 1fr; gap: 40px; align-items: start; }
+  .obj-list { list-style: none; padding: 0; margin: 28px 0 0; display: grid; gap: 14px; }
+  .obj-list li {
+    background: white; border-radius: 14px; padding: 18px 20px 18px 56px;
+    position: relative; box-shadow: var(--shadow-1);
+    border: 1px solid rgba(10,12,40,0.05);
+  }
+  .obj-list li::before {
+    counter-increment: obj;
+    content: counter(obj);
+    position: absolute; left: 16px; top: 50%; transform: translateY(-50%);
+    width: 28px; height: 28px; border-radius: 8px;
+    background: var(--teal); color: white;
+    display:grid; place-items:center; font-weight:900; font-size: 13px;
+  }
+  .obj-list { counter-reset: obj; }
+  .obj-list b { display: block; font-weight: 700; font-size: 15px; color: var(--ink); margin-bottom: 2px; }
+  .obj-list span { font-size: 13px; color: rgba(11,12,42,.65); }
+
+  .quote-card {
+    background: var(--navy); color: white;
+    border-radius: 18px; padding: 28px;
+    position: relative; box-shadow: var(--shadow-2);
+  }
+  .quote-card .qmark {
+    font-size: 88px; line-height: .8; color: var(--teal); font-family: serif; margin-bottom: -10px;
+  }
+  .quote-card p { color: rgba(255,255,255,.92); font-size: 17px; line-height: 1.45; }
+  .quote-card .who { margin-top: 18px; font-size: 12px; color: rgba(255,255,255,.6); letter-spacing: .04em; }
+
+  /* ---------- Workflow overview ---------- */
+  .workflow {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px;
+    margin-top: 32px;
+  }
+  .wf-card {
+    background: white; border-radius: 18px; padding: 22px; box-shadow: var(--shadow-1);
+    border: 1px solid rgba(10,12,40,0.05);
+    display: flex; flex-direction: column; gap: 12px;
+    position: relative; overflow: hidden;
+  }
+  .wf-card .num {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: var(--paper-2); color: var(--navy);
+    display: grid; place-items: center;
+    font-weight: 900; font-size: 16px;
+    border: 2px solid var(--paper-2);
+  }
+  .wf-card.active .num { background: var(--teal); color: white; border-color: var(--teal); }
+  .wf-card h3 { font-size: 17px; }
+  .wf-card .label { font-size: 11px; font-weight: 700; letter-spacing: .12em; color: var(--indigo); text-transform: uppercase; }
+  .wf-card p { font-size: 13px; line-height: 1.5; margin: 0; }
+  .wf-card .verbs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
+  .wf-card .verbs span { font-size: 11px; padding: 4px 8px; border-radius: 6px; background: var(--paper); color: var(--ink-2); font-weight: 500; }
+
+  /* ---------- Sim shell (mimics Help Desk software, NOT a real product) ---------- */
+  .sim-frame {
+    background: var(--navy);
+    border-radius: 20px;
+    padding: 28px;
+    color: white;
+    box-shadow: var(--shadow-2);
+    position: relative;
+  }
+  .sim-frame .sim-top {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 18px;
+  }
+  .sim-frame .sim-top .who { font-size: 14px; }
+  .sim-frame .sim-top .who b { font-weight: 700; }
+  .sim-frame .sim-top .right { font-size: 12px; color: rgba(255,255,255,.6); }
+  .sim-frame .stepper {
+    display: grid; grid-template-columns: repeat(7, auto); align-items: center;
+    justify-content: space-between;
+    margin: 8px 0 24px;
+    padding: 4px 6px;
+  }
+  .sim-frame .stepper .node {
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+  }
+  .sim-frame .stepper .circle {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: rgba(255,255,255,0.12);
+    display: grid; place-items: center;
+    font-weight: 900; font-size: 15px; color: rgba(255,255,255,0.5);
+    border: 2px solid transparent;
+  }
+  .sim-frame .stepper .node.done .circle { background: rgba(20,184,173,.15); color: var(--teal); border-color: rgba(20,184,173,.4); }
+  .sim-frame .stepper .node.current .circle { background: var(--teal); color: var(--navy); }
+  .sim-frame .stepper .node .label { font-size: 11px; color: rgba(255,255,255,.55); letter-spacing: .04em; }
+  .sim-frame .stepper .node.current .label { color: white; font-weight: 500; }
+  .sim-frame .stepper .line {
+    height: 2px; background: rgba(255,255,255,0.12); width: 100%; min-width: 40px;
+    align-self: start; margin-top: 19px;
+  }
+  .sim-frame .stepper .line.done { background: var(--teal); }
+
+  .sim-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 24px;
+  }
+  .sim-card h3 { color: white; }
+  .sim-card .step-label { color: var(--teal); font-weight: 700; font-size: 14px; letter-spacing: .04em; margin-bottom: 4px; }
+
+  /* form fields */
+  .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+  .field label { font-size: 12px; color: rgba(255,255,255,.7); letter-spacing: .04em; }
+  .field input, .field textarea {
+    font-family: inherit;
+    background: var(--paper);
+    color: var(--ink);
+    border: 0; border-radius: 8px;
+    padding: 12px 14px; font-size: 14px;
+    outline: 2px solid transparent;
+    transition: outline-color .12s ease;
+  }
+  .field input:focus, .field textarea:focus { outline-color: var(--teal); }
+  .field textarea { resize: vertical; min-height: 80px; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+
+  /* decision chips */
+  .choices { display: grid; gap: 10px; margin-top: 14px; }
+  .choice {
+    text-align: left;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--line);
+    color: white;
+    padding: 14px 16px;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    display: grid;
+    grid-template-columns: 28px 1fr;
+    gap: 12px; align-items: center;
+    cursor: pointer;
+    transition: background .15s, border-color .15s, transform .1s;
+  }
+  .choice:hover { background: rgba(255,255,255,0.09); border-color: var(--line-strong); transform: translateY(-1px); }
+  .choice .dot {
+    width: 22px; height: 22px; border-radius: 50%;
+    border: 2px solid rgba(255,255,255,.4);
+  }
+  .choice.selected.optimal { border-color: var(--teal); background: rgba(20,184,173,.12); }
+  .choice.selected.optimal .dot { border-color: var(--teal); background: var(--teal); }
+  .choice.selected.partial { border-color: var(--cta); background: rgba(248,199,132,.12); }
+  .choice.selected.partial .dot { border-color: var(--cta); background: var(--cta); }
+  .choice.selected.poor { border-color: var(--bad); background: rgba(239,106,106,.12); }
+  .choice.selected.poor .dot { border-color: var(--bad); background: var(--bad); }
+  .choice.locked { pointer-events: none; opacity: .55; }
+  .choice .meta-tip { font-size: 12px; font-weight: 400; color: rgba(255,255,255,.6); }
+
+  /* coaching feedback */
+  .coach {
+    margin-top: 14px;
+    border-radius: 12px;
+    padding: 14px 16px 14px 52px;
+    position: relative;
+    color: white;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--line);
+    animation: pop .2s ease;
+  }
+  .coach::before {
+    content: ""; position: absolute; left: 16px; top: 16px;
+    width: 24px; height: 24px; border-radius: 50%;
+    background: var(--teal); display:grid; place-items:center;
+  }
+  .coach.optimal { background: rgba(20,184,173,.10); border-color: rgba(20,184,173,.4); }
+  .coach.partial { background: rgba(248,199,132,.10); border-color: rgba(248,199,132,.4); }
+  .coach.partial::before { background: var(--cta); }
+  .coach.poor    { background: rgba(239,106,106,.10); border-color: rgba(239,106,106,.4); }
+  .coach.poor::before    { background: var(--bad); }
+  .coach::after {
+    content: "✓"; position: absolute; left: 21px; top: 17px;
+    color: var(--navy); font-weight: 900; font-size: 14px;
+  }
+  .coach.partial::after { content: "!"; }
+  .coach.poor::after    { content: "✕"; color: white; }
+  .coach b { display: block; font-size: 13px; margin-bottom: 4px; letter-spacing: .02em; }
+  .coach p  { color: rgba(255,255,255,.85); font-size: 13px; line-height: 1.5; margin: 0; }
+  .coach .recover {
+    background: transparent; border: 1px solid var(--line-strong); color: white;
+    font-family: inherit; font-size: 12px; font-weight: 500;
+    padding: 6px 12px; border-radius: 8px; margin-top: 10px;
+    cursor: pointer;
+  }
+  .coach .recover:hover { background: rgba(255,255,255,0.08); }
+
+  /* delivery info card (Step 2) */
+  .delivery-panel {
+    display: grid; grid-template-columns: 1.1fr 1fr; gap: 18px;
+    margin-top: 8px;
+  }
+  .delivery-info {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 18px;
+  }
+  .delivery-info h4 { color: var(--teal); margin-bottom: 14px; }
+  .delivery-row { display: grid; grid-template-columns: 18px 1fr; gap: 12px; padding: 10px 0; border-bottom: 1px dashed var(--line); }
+  .delivery-row:last-child { border-bottom: 0; }
+  .delivery-row .icon {
+    width: 18px; height: 18px; border-radius: 50%;
+    background: var(--teal); color: var(--navy);
+    display: grid; place-items: center; font-size: 11px; font-weight: 900;
+    margin-top: 2px;
+  }
+  .delivery-row .icon.warn { background: var(--cta); }
+  .delivery-row .icon.flag { background: var(--bad); color: white; }
+  .delivery-row b { display:block; font-size: 13px; }
+  .delivery-row span { font-size: 12px; color: rgba(255,255,255,.6); }
+  .map-thumb {
+    background: url('assets/delivery-map.png') center/cover no-repeat, var(--paper);
+    border-radius: 14px;
+    min-height: 220px;
+    border: 1px solid var(--line);
+    position: relative;
+  }
+  .map-thumb::after {
+    content: "Drop pin: 4421 N. Maple Ave";
+    position: absolute; left: 12px; bottom: 12px;
+    background: rgba(11,12,42,.85); color: white;
+    padding: 6px 10px; border-radius: 8px;
+    font-size: 11px; font-weight: 500;
+  }
+
+  .investigate-tabs { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+  .inv-tab {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--line); color: rgba(255,255,255,.7);
+    border-radius: 999px; padding: 8px 14px;
+    font-size: 12px; font-weight: 500; font-family: inherit;
+    cursor: pointer;
+  }
+  .inv-tab:hover { color: white; }
+  .inv-tab.examined { color: var(--teal); border-color: rgba(20,184,173,.4); background: rgba(20,184,173,.08); }
+  .inv-tab.examined::after { content: " ✓"; }
+
+  /* solution screen */
+  .sol-options { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 12px; }
+  .sol-option {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 14px;
+    cursor: pointer; color: white; text-align: left;
+    font-family: inherit;
+    transition: all .12s;
+  }
+  .sol-option:hover { background: rgba(255,255,255,0.09); }
+  .sol-option.selected { border-color: var(--teal); background: rgba(20,184,173,.10); }
+  .sol-option b { display: block; font-size: 14px; margin-bottom: 4px; }
+  .sol-option span { font-size: 12px; color: rgba(255,255,255,.6); line-height: 1.4; }
+
+  .justify-box { margin-top: 14px; }
+  .justify-box label { font-size: 12px; color: rgba(255,255,255,.7); display:block; margin-bottom: 6px; }
+  .justify-box textarea {
+    width: 100%; font-family: inherit;
+    background: var(--paper); color: var(--ink);
+    border: 0; border-radius: 10px; padding: 12px 14px;
+    font-size: 13px; min-height: 70px; resize: vertical;
+  }
+
+  /* follow-up tone selector */
+  .channels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .chan {
+    background: rgba(255,255,255,0.05); border: 1px solid var(--line);
+    border-radius: 12px; padding: 16px; text-align: center;
+    cursor: pointer; color: white; font-family: inherit;
+    transition: all .12s;
+  }
+  .chan:hover { background: rgba(255,255,255,.09); }
+  .chan.selected { border-color: var(--teal); background: rgba(20,184,173,.10); }
+  .chan b { display: block; font-weight: 700; }
+  .chan span { font-size: 11px; color: rgba(255,255,255,.6); }
+  .tones { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .tone {
+    background: rgba(255,255,255,0.05); border: 1px solid var(--line);
+    color: white; padding: 6px 12px; border-radius: 999px; font-size: 12px;
+    cursor: pointer; font-family: inherit;
+  }
+  .tone:hover { background: rgba(255,255,255,.1); }
+  .tone.selected { background: var(--teal); color: var(--navy); border-color: var(--teal); font-weight: 700; }
+  .email-preview {
+    background: var(--paper); color: var(--ink);
+    border-radius: 12px; padding: 16px; margin-top: 12px;
+    font-size: 13px; line-height: 1.55;
+    white-space: pre-wrap;
+    border: 1px solid rgba(0,0,0,0.06);
+  }
+  .email-preview b { color: var(--navy); }
+
+  /* score meters - default (on dark sim-frame backgrounds) */
+  .meters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .meter {
+    background: rgba(255,255,255,0.05); border: 1px solid var(--line);
+    border-radius: 12px; padding: 12px 14px;
+    color: white;
+  }
+  .meter .name { font-size: 11px; color: rgba(255,255,255,.7); letter-spacing: .06em; text-transform: uppercase; font-weight: 500; }
+  .meter .val { font-size: 18px; font-weight: 700; color: white; }
+  .meter .bar {
+    height: 6px; background: rgba(255,255,255,.1); border-radius: 999px; margin-top: 8px; overflow: hidden;
+  }
+  .meter .fill { height: 100%; transition: width .5s ease; }
+  .meter.cs .fill   { background: var(--teal); }
+  .meter.eff .fill  { background: var(--cta); }
+  .meter.acc .fill  { background: var(--indigo-2); }
+
+  /* light-background variant - used when meters sit on the page paper */
+  .meters.on-light .meter {
+    background: white;
+    border: 1px solid rgba(10,12,40,.08);
+    color: var(--ink);
+    box-shadow: var(--shadow-1);
+  }
+  .meters.on-light .meter .name { color: rgba(11,12,42,.55); }
+  .meters.on-light .meter .val  { color: var(--ink); }
+  .meters.on-light .meter .bar  { background: var(--paper-2); }
+
+  /* knowledge check */
+  .kc-card {
+    background: white;
+    border-radius: 18px;
+    padding: 28px;
+    box-shadow: var(--shadow-1);
+    border: 1px solid rgba(10,12,40,0.05);
+    margin-top: 18px;
+  }
+  .kc-q {
+    font-size: 18px; font-weight: 700; color: var(--ink); line-height: 1.4;
+  }
+  .kc-scenario {
+    background: var(--paper-2);
+    border-left: 4px solid var(--teal);
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 14px; line-height: 1.55;
+    margin-bottom: 18px;
+    color: var(--ink-2);
+  }
+  .kc-scenario b { color: var(--navy); }
+  .kc-choices { display: grid; gap: 8px; margin-top: 16px; }
+  .kc-choice {
+    background: var(--paper); border: 1px solid rgba(10,12,40,.08);
+    border-radius: 10px; padding: 14px 18px;
+    text-align: left; cursor: pointer; font-family: inherit;
+    font-size: 14px; color: var(--ink);
+    transition: all .12s;
+  }
+  .kc-choice:hover { border-color: var(--indigo); background: white; }
+  .kc-choice.correct   { background: rgba(20,184,173,.1); border-color: var(--teal); color: var(--navy); font-weight: 500; }
+  .kc-choice.incorrect { background: rgba(239,106,106,.08); border-color: var(--bad); }
+  .kc-choice.locked    { pointer-events: none; opacity: .85; }
+  .kc-feedback {
+    margin-top: 14px; padding: 14px 16px;
+    border-radius: 10px;
+    background: var(--paper-2);
+    border-left: 4px solid var(--indigo);
+    font-size: 13px; line-height: 1.55; color: var(--ink-2);
+  }
+  .kc-feedback.good  { background: rgba(20,184,173,.08); border-color: var(--teal); }
+  .kc-feedback.bad   { background: rgba(239,106,106,.08); border-color: var(--bad); }
+
+  /* summary */
+  .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 24px; }
+  .takeaway-list { display: grid; gap: 12px; }
+  .takeaway {
+    background: white; border-radius: 12px; padding: 16px 16px 16px 56px;
+    box-shadow: var(--shadow-1); position: relative;
+    border: 1px solid rgba(10,12,40,0.05);
+  }
+  .takeaway::before {
+    content: ""; position: absolute; left: 14px; top: 16px;
+    width: 28px; height: 28px; border-radius: 8px;
+    background: var(--paper-2);
+  }
+  .takeaway::after {
+    content: "★"; position: absolute; left: 18px; top: 17px;
+    color: var(--teal); font-size: 16px;
+  }
+  .takeaway b { display: block; font-size: 14px; }
+  .takeaway p { font-size: 13px; margin: 4px 0 0; color: rgba(11,12,42,.65); }
+
+  .scorecard {
+    background: linear-gradient(135deg, var(--navy), var(--indigo));
+    color: white; border-radius: 18px; padding: 28px;
+    box-shadow: var(--shadow-2);
+  }
+  .scorecard h3 { color: white; }
+  .scorecard .big { font-size: 56px; font-weight: 900; line-height: 1; margin: 14px 0 4px; color: var(--cta); }
+  .scorecard .label { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: rgba(255,255,255,.6); }
+  .scorecard .meters { margin-top: 18px; grid-template-columns: 1fr; }
+
+  /* utility */
+  .row-between { display: flex; justify-content: space-between; align-items: center; }
+  .gap-12 { gap: 12px; }
+  .mt-8 { margin-top: 8px; } .mt-12 { margin-top: 12px; } .mt-16 { margin-top: 16px; } .mt-20 { margin-top: 20px; } .mt-24 { margin-top: 24px; } .mt-32 { margin-top: 32px; }
+  .muted { color: rgba(255,255,255,.6); font-size: 12px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(20,184,173,.15); color: var(--teal);
+    padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    letter-spacing: .06em; text-transform: uppercase;
+    border: 1px solid rgba(20,184,173,.3);
+  }
+
+  /* practice scenario card on light background */
+  .practice-frame {
+    background: white;
+    border: 1px solid rgba(10,12,40,0.06);
+    border-radius: 18px;
+    padding: 24px;
+    box-shadow: var(--shadow-1);
+    margin-top: 18px;
+  }
+  .practice-frame .case-meta { display: flex; gap: 18px; flex-wrap: wrap; margin-bottom: 14px; font-size: 12px; color: rgba(11,12,42,.6); }
+  .practice-frame .case-meta b { color: var(--ink); font-weight: 700; }
+  .practice-frame .convo {
+    background: var(--paper); border-radius: 12px; padding: 16px; font-size: 14px;
+    line-height: 1.55; color: var(--ink-2);
+    border-left: 3px solid var(--indigo);
+  }
+  .practice-frame .convo b { color: var(--navy); }
+
+  .practice-choices { display: grid; gap: 8px; margin-top: 14px; }
+  .pc {
+    background: var(--paper); border: 1px solid rgba(10,12,40,.08);
+    border-radius: 10px; padding: 12px 14px;
+    font-family: inherit; font-size: 14px; text-align: left; cursor: pointer;
+    color: var(--ink);
+  }
+  .pc:hover { border-color: var(--indigo); }
+  .pc.optimal-pick { background: rgba(20,184,173,.1); border-color: var(--teal); }
+  .pc.partial-pick { background: rgba(248,199,132,.15); border-color: var(--cta); }
+  .pc.poor-pick    { background: rgba(239,106,106,.08); border-color: var(--bad); }
+  .pc.locked { pointer-events: none; }
+
+  .pc-feedback {
+    background: var(--paper-2);
+    border-left: 4px solid var(--indigo);
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-top: 14px;
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--ink-2);
+  }
+  .pc-feedback.good  { background: rgba(20,184,173,.08); border-color: var(--teal); }
+  .pc-feedback.warn  { background: rgba(248,199,132,.18); border-color: var(--cta); }
+  .pc-feedback.bad   { background: rgba(239,106,106,.08); border-color: var(--bad); }
+
+  /* branching map */
+  .map-card { background: white; border-radius: 18px; padding: 24px; box-shadow: var(--shadow-1); margin-top: 18px; border: 1px solid rgba(10,12,40,0.05); }
+  .map-svg-wrap { overflow-x: auto; }
+
+  @keyframes pop { from { opacity:0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ---------- Tweaks panel ---------- */
+  .twk-fab {
+    position: fixed; right: 18px; bottom: 18px; z-index: 100;
+    background: var(--navy); color: white; border: 0; border-radius: 999px;
+    padding: 10px 16px; font-family: inherit; font-weight: 500; font-size: 13px;
+    cursor: pointer; box-shadow: var(--shadow-2);
+    display: none; align-items: center; gap: 8px;
+  }
+  .twk-fab.visible { display: inline-flex; }
+  .twk-fab:hover { background: var(--navy-2); }
+  .twk-fab .swatch { width: 8px; height: 8px; border-radius: 50%; background: var(--teal); }
+
+  .twk-panel {
+    position: fixed; right: 18px; bottom: 18px; z-index: 101;
+    width: 320px; max-height: calc(100vh - 80px);
+    background: white; color: var(--ink);
+    border-radius: 16px; box-shadow: 0 24px 60px rgba(10,12,40,.28);
+    border: 1px solid rgba(10,12,40,.06);
+    display: none; flex-direction: column;
+    font-size: 13px; overflow: hidden;
+  }
+  .twk-panel.open { display: flex; }
+  .twk-hd {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 14px 16px; border-bottom: 1px solid rgba(10,12,40,.06);
+    background: var(--navy); color: white;
+  }
+  .twk-hd b { font-size: 13px; font-weight: 700; letter-spacing: .04em; }
+  .twk-hd .twk-x {
+    background: transparent; border: 0; color: rgba(255,255,255,.7);
+    cursor: pointer; font-size: 16px; line-height: 1; padding: 4px 6px; border-radius: 6px;
+  }
+  .twk-hd .twk-x:hover { background: rgba(255,255,255,.12); color: white; }
+  .twk-body { padding: 14px 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+  .twk-sect {
+    font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--indigo); margin: 0 0 -4px; padding-top: 4px;
+    border-top: 1px solid rgba(10,12,40,.06); padding-top: 10px;
+  }
+  .twk-sect:first-child { border-top: 0; padding-top: 0; }
+  .twk-row { display: flex; flex-direction: column; gap: 6px; }
+  .twk-row label { font-size: 12px; color: rgba(11,12,42,.65); font-weight: 500; display: flex; justify-content: space-between; }
+  .twk-row label .v { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .twk-input {
+    width: 100%; font: inherit; padding: 8px 10px;
+    background: var(--paper); border: 1px solid rgba(10,12,40,.08); border-radius: 8px;
+    color: var(--ink);
+  }
+  .twk-input::placeholder { color: rgba(11,12,42,.4); }
+  .twk-input:focus { outline: 2px solid var(--teal); outline-offset: -1px; }
+  .twk-toggle {
+    display: flex; align-items: center; justify-content: space-between;
+    cursor: pointer;
+  }
+  .twk-toggle .switch {
+    width: 36px; height: 20px; border-radius: 999px; background: var(--paper-2); position: relative;
+    transition: background .15s;
+  }
+  .twk-toggle .switch::after {
+    content: ""; position: absolute; top: 2px; left: 2px;
+    width: 16px; height: 16px; border-radius: 50%; background: white;
+    box-shadow: 0 1px 3px rgba(0,0,0,.2); transition: left .15s;
+  }
+  .twk-toggle.on .switch { background: var(--teal); }
+  .twk-toggle.on .switch::after { left: 18px; }
+  .twk-segment { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--paper); padding: 3px; border-radius: 8px; }
+  .twk-segment button {
+    background: transparent; border: 0; padding: 7px 8px; font: inherit; font-size: 12px;
+    color: rgba(11,12,42,.65); cursor: pointer; border-radius: 6px; font-weight: 500;
+  }
+  .twk-segment button.active { background: white; color: var(--navy); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+
+  /* ---------- Case reference card (persistent on sim screens) ---------- */
+  .case-ref {
+    position: fixed; right: 18px; top: 240px; z-index: 50;
+    width: 264px;
+    background: white; color: var(--ink);
+    border-radius: 14px; padding: 14px 16px;
+    border: 1px solid rgba(10,12,40,.08);
+    box-shadow: 0 12px 32px rgba(10,12,40,.14);
+    font-size: 13px;
+    display: none;
+    transition: right .2s ease, opacity .2s ease;
+  }
+  body.twk-open .case-ref { right: 354px; }
+  .case-ref.visible { display: block; }
+  .case-ref.inline { position: static; width: auto; margin: 14px 0 0; box-shadow: var(--shadow-1); }
+  .case-ref .head {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 12px;
+    padding-bottom: 10px; border-bottom: 1px solid rgba(10,12,40,.06);
+  }
+  .case-ref .avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: linear-gradient(135deg, #f8c784, #f0a050);
+    color: var(--navy); display: grid; place-items: center;
+    font-weight: 900; font-size: 12px; flex-shrink: 0;
+  }
+  .case-ref .head b { display: block; font-weight: 700; font-size: 13px; }
+  .case-ref .head span { font-size: 11px; color: rgba(11,12,42,.55); }
+  .case-ref .row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 12px; }
+  .case-ref .row .k { color: rgba(11,12,42,.55); font-weight: 500; }
+  .case-ref .row .v { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .case-ref .copy {
+    width: 100%; margin-top: 10px;
+    background: var(--paper); border: 1px solid rgba(10,12,40,.08);
+    border-radius: 8px; padding: 7px 10px; font: inherit; font-size: 12px;
+    color: var(--navy); cursor: pointer; font-weight: 600;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .case-ref .copy:hover { background: var(--paper-2); }
+  .case-ref .copy.copied { background: rgba(20,184,173,.12); color: var(--navy); border-color: rgba(20,184,173,.4); }
+  .case-ref .pill-mood {
+    display: inline-block; font-size: 10px; padding: 2px 8px; border-radius: 999px;
+    background: rgba(248,199,132,.18); color: #b87a1f; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; margin-top: 2px;
+  }
+
+  /* small-screen */
+  @media (max-width: 1100px) {
+    .welcome { grid-template-columns: 1fr; padding: 36px; min-height: unset; }
+    .objectives-wrap { grid-template-columns: 1fr; }
+    .summary-grid { grid-template-columns: 1fr; }
+    .workflow { grid-template-columns: 1fr 1fr; }
+    .delivery-panel { grid-template-columns: 1fr; }
+    .sol-options { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+
+  <!-- ============== CASE REFERENCE (sticky during sim) ============== -->
+  <aside class="case-ref" id="caseRef" aria-label="Case reference">
+    <div class="head">
+      <div class="avatar" id="caseAvatar">JD</div>
+      <div>
+        <b id="caseName">Jane Doe</b>
+        <span>Active ticket</span>
+        <div class="pill-mood" id="caseMood">Frustrated · Urgent</div>
+      </div>
+    </div>
+    <div class="row"><span class="k">Tracking</span><span class="v" id="caseTracking">FP484766352637</span></div>
+    <div class="row"><span class="k">Status</span><span class="v" id="caseStatus">Delivered</span></div>
+    <div class="row"><span class="k">Location</span><span class="v" id="caseLocation">Chicago, IL</span></div>
+    <div class="row"><span class="k">Delivered</span><span class="v">Earlier today</span></div>
+    <button class="copy" id="caseCopy" type="button">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+      <span id="caseCopyLabel">Copy tracking #</span>
+    </button>
+  </aside>
+
+  <!-- ============== TWEAKS PANEL ============== -->
+  <button class="twk-fab" id="twkFab" type="button">
+    <span class="swatch"></span> Tweaks
+  </button>
+  <div class="twk-panel" id="twkPanel" role="dialog" aria-label="Tweaks">
+    <div class="twk-hd">
+      <b>TWEAKS</b>
+      <button class="twk-x" id="twkClose" type="button" aria-label="Close">✕</button>
+    </div>
+    <div class="twk-body">
+      <div class="twk-sect">Case reference card</div>
+      <div class="twk-row">
+        <div class="twk-toggle" id="tg-showRef" role="switch">
+          <span>Show during simulation</span>
+          <span class="switch"></span>
+        </div>
+      </div>
+      <div class="twk-row">
+        <label>Placement</label>
+        <div class="twk-segment" id="seg-placement" data-key="placement">
+          <button data-v="floating">Floating</button>
+          <button data-v="inline">Inline (in-page)</button>
+        </div>
+      </div>
+
+      <div class="twk-sect">Customer details</div>
+      <div class="twk-row">
+        <label>Customer name</label>
+        <input class="twk-input" id="in-name" />
+      </div>
+      <div class="twk-row">
+        <label>Tracking number</label>
+        <input class="twk-input" id="in-tracking" spellcheck="false" />
+      </div>
+      <div class="twk-row">
+        <label>Status</label>
+        <input class="twk-input" id="in-status" />
+      </div>
+      <div class="twk-row">
+        <label>Delivery location</label>
+        <input class="twk-input" id="in-location" />
+      </div>
+
+      <div class="twk-sect">Coaching</div>
+      <div class="twk-row">
+        <div class="twk-toggle" id="tg-strict" role="switch">
+          <span>Strict gating (require optimal to advance)</span>
+          <span class="switch"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============== TOP BAR ============== -->
+  <header class="topbar">
+    <div class="left">
+      <img src="assets/logo-white.png" class="logo" alt="FedPak" />
+      <div class="course-title">Help Desk Training · Resolving Lost &amp; Delayed Holiday Orders</div>
+    </div>
+    <div class="right">
+      <span class="module-pill"><span class="dot"></span> <span id="topModuleName">Welcome</span></span>
+      <div class="top-progress" aria-label="Course progress">
+        <span id="progressText" style="color: rgba(255,255,255,.7); font-size: 12px;">0%</span>
+        <div class="bar"><div class="fill" id="progressBar"></div></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============== STAGE ============== -->
+  <main class="stage" id="stage">
+
+    <!-- ─────────── SCENE 1 · WELCOME / HOOK ─────────── -->
+    <section class="scene active" data-scene="welcome" data-screen-label="01 Welcome">
+      <div class="scene-inner">
+        <div class="welcome">
+          <div>
+            <div class="eyebrow">Holiday Operations · Help Desk Training</div>
+            <h1 style="margin-top:18px;">When tracking says <em>delivered</em>, but it isn't there.</h1>
+            <p style="margin-top:20px;">A frustrated customer is on the line during peak season. In 20 minutes, you'll work the FedPak Help Desk workflow end-to-end with confidence, empathy, and accuracy.</p>
+            <button class="start-cta" data-go="objectives">
+              Begin training
+              <svg viewBox="0 0 16 16" fill="none"><path d="M3 8h10m0 0L9 4m4 4l-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <div class="meta">
+              <div class="m"><b>20 min</b><span>Estimated time</span></div>
+            </div>
+          </div>
+          <div class="ticket-card">
+            <div class="row">
+              <span class="badge">Live ticket</span>
+              <span class="muted" style="color: rgba(255,255,255,.5); font-size: 11px;">02:14 ago</span>
+            </div>
+            <div class="from">
+              <div class="avatar" data-tw-initials>JD</div>
+              <div>
+                <b data-tw-name>Jane Doe</b>
+                <span id="welcomeTracking">Tracking · FP484766352637</span>
+              </div>
+            </div>
+            <blockquote>"My tracking says delivered earlier today, but it's not at my door. It was a gift, please don't make me wait another day."</blockquote>
+            <div class="meta-row">
+              <div><span>Status</span><b>Delivered · Chicago, IL</b></div>
+              <div><span>Mood</span><b style="color:var(--cta);">Frustrated</b></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─────────── SCENE 2 · OBJECTIVES ─────────── -->
+    <section class="scene" data-scene="objectives" data-screen-label="02 Objectives">
+      <div class="scene-inner">
+        <div class="eyebrow">Section 02</div>
+        <h2 style="margin-top: 6px;">By the end of this module, you'll be able to -</h2>
+        <p style="max-width: 60ch; margin-top: 10px;">These are the action-based outcomes for this lesson. Each one maps to a step in the Help Desk workflow you'll practice.</p>
+
+        <div class="objectives-wrap" style="margin-top: 24px;">
+          <ol class="obj-list">
+            <li>
+              <b>Identify customers accurately, fast.</b>
+              <span>Confirm the tracking number first, every conversation, every time.</span>
+            </li>
+            <li>
+              <b>Diagnose the root cause from real data.</b>
+              <span>Read the delivery timestamp, route, and map signals before guessing.</span>
+            </li>
+            <li>
+              <b>Choose the resolution that fits the issue.</b>
+              <span>Distinguish between investigations, refunds, and redelivery, and justify your call.</span>
+            </li>
+            <li>
+              <b>Close the loop with the customer.</b>
+              <span>Send a follow-up that sets timeline expectations and reduces repeat contacts.</span>
+            </li>
+            <li>
+              <b>Recover from a wrong turn.</b>
+              <span>Recognize when a path is suboptimal and self-correct without escalating.</span>
+            </li>
+          </ol>
+
+          <div class="quote-card">
+            <div class="qmark">"</div>
+            <p>The most expensive part of a lost package isn't the refund. It's the trust we lose if we ask the wrong question first.</p>
+            <div class="who">- FedPak Customer Operations Playbook</div>
+            <div style="margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line);">
+              <div style="font-size: 12px; color: rgba(255,255,255,.55); letter-spacing: .08em; text-transform: uppercase; margin-bottom: 8px;">What you'll do</div>
+              <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+                <span style="font-size: 12px; padding: 4px 10px; border-radius: 6px; background: rgba(20,184,173,.18); color: var(--teal);">Guided sim</span>
+                <span style="font-size: 12px; padding: 4px 10px; border-radius: 6px; background: rgba(255,255,255,.08); color: white;">Independent practice</span>
+                <span style="font-size: 12px; padding: 4px 10px; border-radius: 6px; background: rgba(255,255,255,.08); color: white;">Knowledge check</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─────────── SCENE 3 · WORKFLOW OVERVIEW ─────────── -->
+    <section class="scene" data-scene="overview" data-screen-label="03 Workflow Overview">
+      <div class="scene-inner">
+        <div class="eyebrow">Section 03</div>
+        <h2 style="margin-top:6px;">The Help Desk workflow has four stages.</h2>
+        <p style="max-width: 60ch; margin-top: 10px;">Every customer ticket flows through the same four steps. Skipping or rushing one is the most common cause of repeat tickets.</p>
+
+        <div class="workflow">
+          <div class="wf-card active">
+            <div class="num">1</div>
+            <div class="label">Step 1</div>
+            <h3>Identify</h3>
+            <p>Verify the customer and locate the right ticket using the tracking number.</p>
+            <div class="verbs"><span>Verify</span><span>Lookup</span></div>
+          </div>
+          <div class="wf-card">
+            <div class="num">2</div>
+            <div class="label">Step 2</div>
+            <h3>Complaint</h3>
+            <p>Investigate the data, timestamps, route, map drop pin, and pinpoint the root cause.</p>
+            <div class="verbs"><span>Investigate</span><span>Diagnose</span></div>
+          </div>
+          <div class="wf-card">
+            <div class="num">3</div>
+            <div class="label">Step 3</div>
+            <h3>Solution</h3>
+            <p>Match the resolution to the cause. Justify your reasoning before confirming.</p>
+            <div class="verbs"><span>Decide</span><span>Justify</span></div>
+          </div>
+          <div class="wf-card">
+            <div class="num">4</div>
+            <div class="label">Step 4</div>
+            <h3>Follow-Up</h3>
+            <p>Confirm next steps with the customer through the right channel and tone.</p>
+            <div class="verbs"><span>Communicate</span><span>Close</span></div>
+          </div>
+        </div>
+
+        <div style="margin-top: 32px; background: white; border-radius: 14px; padding: 22px; border: 1px solid rgba(10,12,40,.05); display: flex; align-items: center; gap: 18px;">
+          <div style="width: 48px; height: 48px; border-radius: 12px; background: var(--paper-2); display: grid; place-items: center; flex-shrink: 0;">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M5 19l3-3M16 8l3-3" stroke="#494CCC" stroke-width="2" stroke-linecap="round"/></svg>
+          </div>
+          <div style="flex: 1;">
+            <h3 style="font-size: 15px;">Ready for the live sim?</h3>
+            <p style="font-size: 13px; margin: 2px 0 0;">You'll handle Jane Doe's ticket end-to-end. Decisions affect customer satisfaction, efficiency, and accuracy, visible at the bottom of every screen.</p>
+          </div>
+          <button class="start-cta" data-go="sim1" style="margin: 0;">
+            Open Jane's ticket
+            <svg viewBox="0 0 16 16" fill="none"><path d="M3 8h10m0 0L9 4m4 4l-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─────────── SCENE 4 · SIM STEP 1 ─────────── -->
+    <section class="scene" data-scene="sim1" data-screen-label="04 Sim Step 1 Identify">
+      <div class="scene-inner">
+        <div class="row-between" style="margin-bottom: 14px;">
+          <div>
+            <div class="eyebrow">Guided simulation · Step 1 of 4</div>
+            <h2 style="margin-top: 6px;">Identify the customer</h2>
+          </div>
+          <div class="meters on-light" id="meters1" style="min-width: 380px;"></div>
+        </div>
+
+        <div class="sim-frame">
+          <div class="sim-top">
+            <div class="who"><b>FedPak Help Desk</b> · Workspace</div>
+            <div class="right">Agent · A. Rivera · ID 88421</div>
+          </div>
+          <div class="stepper" data-step="1"></div>
+
+          <div class="sim-card">
+            <div class="step-label">Step 1, Identify the Customer</div>
+            <h3 style="margin-top: 4px;">Open the ticket using the right entry point.</h3>
+            <p style="color: rgba(255,255,255,.7); font-size: 13px; margin: 8px 0 0;">Jane Doe is on the line. Before anything else, you need to pull up the right record. What's the most important first step?</p>
+
+            <div class="grid-2 mt-20">
+              <div class="field">
+                <label>Customer name</label>
+                <input value="Jane Doe" readonly />
+              </div>
+              <div class="field">
+                <label>Phone number</label>
+                <input placeholder="(312) 555-0142" />
+              </div>
+            </div>
+            <div class="field">
+              <label>Tracking number</label>
+              <input id="trackInput" placeholder="Type or paste tracking ID…" />
+            </div>
+
+            <div class="choices" id="choices-s1">
+              <button class="choice" data-quality="optimal" data-msg="optimal-s1">
+                <span class="dot"></span>
+                <span>
+                  <b>Ask Jane for the tracking number and verify it in the system.</b>
+                  <div class="meta-tip">Confirms identity AND surfaces the case data in one move.</div>
+                </span>
+              </button>
+              <button class="choice" data-quality="poor" data-msg="poor-s1">
+                <span class="dot"></span>
+                <span>
+                  <b>Offer a refund right away to defuse the frustration.</b>
+                  <div class="meta-tip">Skips verification entirely.</div>
+                </span>
+              </button>
+              <button class="choice" data-quality="partial" data-msg="partial-s1">
+                <span class="dot"></span>
+                <span>
+                  <b>Ask what the item was and write a description.</b>
+                  <div class="meta-tip">Useful later, but doesn't open the ticket.</div>
+                </span>
+              </button>
+            </div>
+
+            <div id="coach-s1"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─────────── SCENE 5 · SIM STEP 2 ─────────── -->
+    <section class="scene" data-scene="sim2" data-screen-label="05 Sim Step 2 Complaint">
+      <div class="scene-inner">
+        <div class="row-between" style="margin-bottom: 14px;">
+          <div>
+            <div class="eyebrow">Guided simulation · Step 2 of 4</div>
+            <h2 style="margin-top: 6px;">Complaint details</h2>
+          </div>
+          <div class="meters on-light" id="meters2" style="min-width: 380px;"></div>
+        </div>
+
+        <div class="sim-frame">
+          <div class="sim-top">
+            <div class="who"><b data-tw-name>Jane Doe</b> · <span data-tw-tracking>FP484766352637</span> · Status: <span style="color: var(--teal);">Delivered</span></div>
+            <div class="right">Updated today · 2:47pm CT</div>
+          </div>
+          <div class="stepper" data-step="2"></div>
+
+          <div class="sim-card">
+            <div class="step-label">Step 2, Investigate the data</div>
+            <h3 style="margin-top: 4px;">Pinpoint the root cause before recommending a fix.</h3>
+
+            <p style="color: rgba(255,255,255,.7); font-size: 13px; margin: 12px 0 14px;">Examine the available data and decide what to look at first.</p>
+            <div class="investigate-tabs" id="invTabs">
+              <button class="inv-tab" data-inv="timestamp">Delivery timestamp</button>
+              <button class="inv-tab" data-inv="route">Route &amp; drop pin</button>
+              <button class="inv-tab" data-inv="history">Customer purchase history</button>
+              <button class="inv-tab" data-inv="driver">Driver performance</button>
+              <button class="inv-tab" data-inv="weather">Weather conditions</button>
+            </div>
+
+            <div class="delivery-panel">
+              <div class="delivery-info">
+                <h4>Delivery details</h4>
+                <div class="delivery-row">
+                  <div class="icon">✓</div>
+                  <div><b>Marked Delivered · 12:42pm CT</b><span>Today · Chicago, IL · 60614</span></div>
+                </div>
+                <div class="delivery-row">
+                  <div class="icon flag">!</div>
+                  <div><b>Drop pin: 4421 N. Maple Ave</b><span>Customer address on file: <b style="color:var(--cta);">4412 N. Maple Ave</b>, house numbers transposed.</span></div>
+                </div>
+                <div class="delivery-row">
+                  <div class="icon">✓</div>
+                  <div><b>Driver photo on file</b><span>Porch with red door, does not match Jane's address.</span></div>
+                </div>
+                <div class="delivery-row">
+                  <div class="icon warn">i</div>
+                  <div><b>Route status</b><span>On schedule · No weather alerts on route today.</span></div>
+                </div>
+              </div>
+              <div class="map-thumb"></div>
+            </div>
+
+            <h4 style="color: white; margin-top: 22px; font-size: 13px;">Root cause, what's the most likely issue?</h4>
+            <div class="choices" id="choices-s2">
+              <button class="choice" data-quality="optimal" data-msg="optimal-s2">
+                <span class="dot"></span>
+                <span>
+                  <b>Delivered to the wrong address (transposed house number).</b>
+                  <div class="meta-tip">Matches the drop pin and porch photo evidence.</div>
+                </span>
+              </button>
+              <button class="choice" data-quality="poor" data-msg="poor-s2-lost">
+                <span class="dot"></span>
+                <span>
+                  <b>Lost in transit somewhere between hubs.</b>
+                  <div class="meta-tip">Status reads "Delivered", package made it to a doorstep.</div>
+                </span>
+              </button>
+              <button class="choice" data-quality="poor" data-msg="poor-s2-weather">
+                <span class="dot"></span>
+                <span>
+                  <b>Weather caused a delay on the route.</b>
+                  <div class="meta-tip">No weather alerts logged for this route.</div>
+                </span>
+              </button>
+            </div>
+
+            <div id="coach-s2"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─────────── SCENE 6 · SIM STEP 3 ─────────── -->
+    <section class="scene" data-scene="sim3" data-screen-label="06 Sim Step 3 Solution">
+      <div class="scene-inner">
+        <div class="row-between" style="margin-bottom: 14px;">
+          <div>
+            <div class="eyebrow">Guided simulation · Step 3 of 4</div>
+            <h2 style="margin-top: 6px;">Choose the resolution</h2>
+          </div>
+          <div class="meters on-light" id="meters3" style="min-width: 380px;"></div>
+        </div>
+
+        <div class="sim-frame">
+          <div class="sim-top">
+            <div class="who"><b data-tw-name>Jane Doe</b> · <span data-tw-tracking>FP484766352637</span> · Root cause: <span style="color: var(--cta);">Wrong address (transposed)</span></div>
+            <div class="right">Step 3 of 4</div>
+          </div>
+          <div class="stepper" data-step="3"></div>
+
+          <div class="sim-card">
+            <div class="step-label">Step 3, Resolution</div>
+            <h3 style="margin-top: 4px;">What's the best fix for this case?</h3>
+            <p style="color: rgba(255,255,255,.7); font-size: 13px; margin: 8px 0 0;">Pick the option that matches the cause. Then justify your reasoning before confirming.</p>
+
+            <div class="sol-options" id="solOptions">
+              <button class="sol-option" data-quality="optimal" data-msg="optimal-s3" data-label="Open Investigation + Confirm Address">
+                <b>Open investigation + confirm address</b>
+                <span>Driver retraces drop, attempts package retrieval. Confirms Jane's correct address before any redelivery.</span>
+              </button>
+              <button class="sol-option" data-quality="partial" data-msg="partial-s3" data-label="Refund Immediately">
+                <b>Issue immediate refund</b>
+                <span>Resolves the customer's frustration today, but doesn't recover the package or fix the address error.</span>
+              </button>
+              <button class="sol-option" data-quality="poor" data-msg="poor-s3-wait" data-label="Ask Customer to Wait 48h">
+                <b>Ask customer to wait 48 hours</b>
+                <span>Defers the problem. Status is already "Delivered", waiting changes nothing.</span>
+              </button>
+              <button class="sol-option" data-quality="poor" data-msg="poor-s3-mgr" data-label="Transfer to Manager">
+                <b>Transfer to manager</b>
+                <span>This case is within agent authority. Escalating wastes time and signals low confidence to the customer.</span>
+              </button>
+            </div>
+
+            <div class="justify-box">
+              <label>Justify your choice (required before confirming)</label>
+              <textarea id="justifyText" placeholder="Why is this the right resolution for this case?"></textarea>
+            </div>
+
+            <div id="coach-s3"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─────────── SCENE 7 · SIM STEP 4 ─────────── -->
+    <section class="scene" data-scene="sim4" data-screen-label="07 Sim Step 4 Follow-up">
+      <div class="scene-inner">
+        <div class="row-between" style="margin-bottom: 14px;">
+          <div>
+            <div class="eyebrow">Guided simulation · Step 4 of 4</div>
+            <h2 style="margin-top: 6px;">Close the loop with Jane</h2>
+          </div>
+          <div class="meters on-light" id="meters4" style="min-width: 380px;"></div>
+        </div>
+
+        <div class="sim-frame">
+          <div class="sim-top">
+            <div class="who"><b data-tw-name>Jane Doe</b> · <span data-tw-tracking>FP484766352637</span> · Investigation: <span style="color: var(--teal);">Open</span></div>
+            <div class="right">Final step</div>
+          </div>
+          <div class="stepper" data-step="4"></div>
+
+          <div class="sim-card">
+            <div class="step-label">Step 4, Follow-up communication</div>
+            <h3 style="margin-top: 4px;">Send the right message, the right way.</h3>
+
+            <p style="color: rgba(255,255,255,.7); font-size: 13px; margin: 14px 0 8px;">Channel</p>
+            <div class="channels" id="channels">
+              <button class="chan" data-chan="email"><b>Send email</b><span>Written record · timeline-friendly</span></button>
+              <button class="chan" data-chan="phone"><b>Phone call</b><span>Personal · no paper trail</span></button>
+              <button class="chan" data-chan="message"><b>SMS</b><span>Quick · low-detail</span></button>
+            </div>
+
+            <p style="color: rgba(255,255,255,.7); font-size: 13px; margin: 18px 0 8px;">Tone</p>
+            <div class="tones" id="tones">
+              <button class="tone" data-tone="empathetic">Empathetic + clear</button>
+              <button class="tone" data-tone="formal">Formal &amp; brief</button>
+              <button class="tone" data-tone="reassuring">Reassuring, no commitments</button>
+              <button class="tone" data-tone="apologetic">Heavily apologetic</button>
+            </div>
+
+            <div class="email-preview" id="emailPreview" style="display: none;"></div>
+
+            <h4 style="color: white; margin-top: 22px; font-size: 13px;">What's the most effective follow-up?</h4>
+            <div class="choices" id="choices-s4">
+              <button class="choice" data-quality="optimal" data-msg="optimal-s4">
+                <span class="dot"></span>
+                <span>
+                  <b>Send a confirmation email with investigation timeline and next-step date.</b>
+                  <div class="meta-tip">Gives Jane a written record + reduces repeat contacts.</div>
+                </span>
+              </button>
+              <button class="choice" data-quality="poor" data-msg="poor-s4-close">
+                <span class="dot"></span>
+                <span>
+                  <b>Close the ticket, the next steps are in the system.</b>
+                  <div class="meta-tip">Customer has no visibility into what happens next.</div>
+                </span>
+              </button>
+              <button class="choice" data-quality="poor" data-msg="poor-s4-wait">
+                <span class="dot"></span>
+                <span>
+                  <b>Wait for Jane to call back if anything changes.</b>
+                  <div class="meta-tip">Reactive instead of proactive, customer churn risk.</div>
+                </span>
+              </button>
+            </div>
+
+            <div id="coach-s4"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─────────── SCENE 8 · INDEPENDENT PRACTICE ─────────── -->
+    <section class="scene" data-scene="practice" data-screen-label="08 Independent Practice">
+      <div class="scene-inner">
+        <div class="eyebrow">Section 05 · Independent practice</div>
+        <h2 style="margin-top:6px;">A new ticket just hit your queue.</h2>
+        <p style="max-width: 60ch; margin-top: 10px;">No coaching this time. Read the case, work it through the four steps, and choose the best path.</p>
+
+        <div class="practice-frame">
+          <div class="row-between" style="align-items: flex-start; gap: 24px;">
+            <div style="flex: 1;">
+              <div class="case-meta">
+                <span><b>Customer:</b> Marcus Lee</span>
+                <span><b>Tracking:</b> FP992411086430</span>
+                <span><b>Status:</b> <span style="color: var(--bad);">In transit · 3 days late</span></span>
+                <span><b>Priority:</b> High</span>
+              </div>
+              <div class="convo">
+                <b>Marcus:</b> "Hi. My package was supposed to be here Monday, it's now Thursday. The tracker says it's been at the Indianapolis hub for 48 hours with no updates. It's a wedding gift for Saturday. What can you actually do for me right now?"
+              </div>
+            </div>
+            <div class="pill" style="margin-top: 18px; flex-shrink: 0;">No coaching</div>
+          </div>
+
+          <h4 style="margin-top: 22px;">Decision · what's your first move?</h4>
+          <div class="practice-choices" id="practiceChoices">
+            <button class="pc" data-quality="optimal" data-msg="practice-optimal">Confirm the tracking number, then check the hub status, route history, and ETA reliability before promising anything.</button>
+            <button class="pc" data-quality="partial" data-msg="practice-partial">Apologize sincerely and offer a $20 service credit to soften the wait.</button>
+            <button class="pc" data-quality="poor"    data-msg="practice-poor-refund">Issue a full refund immediately, Marcus is upset, that fixes it.</button>
+            <button class="pc" data-quality="poor"    data-msg="practice-poor-escalate">Transfer to a manager since the package is already 3 days late.</button>
+          </div>
+
+          <div id="practiceFeedback"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─────────── SCENE 9 · KNOWLEDGE CHECK ─────────── -->
+    <section class="scene" data-scene="kc" data-screen-label="09 Knowledge Check">
+      <div class="scene-inner">
+        <div class="eyebrow">Section 06 · Knowledge check</div>
+        <h2 style="margin-top: 6px;">Three quick scenarios.</h2>
+        <p style="max-width: 60ch; margin-top: 10px;">Each question is a real shape your queue throws at you. Pick the best response. You can retry once.</p>
+
+        <div id="kcContainer"></div>
+
+        <div id="kcSummary" style="display:none; margin-top: 18px;"></div>
+      </div>
+    </section>
+
+    <!-- ─────────── SCENE 10 · SUMMARY ─────────── -->
+    <section class="scene" data-scene="summary" data-screen-label="10 Summary">
+      <div class="scene-inner">
+        <div class="eyebrow">Section 07 · Summary</div>
+        <h2 style="margin-top:6px;">You worked the case the FedPak way.</h2>
+
+        <div class="summary-grid">
+          <div>
+            <h4 style="color: var(--navy); margin-bottom: 10px;">Five takeaways</h4>
+            <div class="takeaway-list">
+              <div class="takeaway"><b>Tracking number first.</b><p>Identity verification opens the right ticket and avoids resolving the wrong issue.</p></div>
+              <div class="takeaway"><b>Read the data before guessing.</b><p>Timestamps, drop pins, and porch photos beat assumptions every time.</p></div>
+              <div class="takeaway"><b>Match the fix to the cause.</b><p>"Wrong address" calls for an investigation, not a refund.</p></div>
+              <div class="takeaway"><b>Justify before confirming.</b><p>If you can't articulate why, the resolution probably isn't right.</p></div>
+              <div class="takeaway"><b>Close the loop in writing.</b><p>A timeline email reduces repeat contacts and protects the relationship.</p></div>
+            </div>
+          </div>
+          <div class="scorecard">
+            <div class="label">Your performance</div>
+            <div class="big" id="finalScore">-</div>
+            <h3 style="font-size: 14px; font-weight: 500; color: rgba(255,255,255,.85);" id="finalLabel">Completing…</h3>
+            <div class="meters" id="metersFinal" style="margin-top: 18px;"></div>
+            <div style="margin-top: 22px; display: flex; gap: 10px;">
+              <button class="start-cta" data-go="welcome" style="margin: 0; background: var(--teal); color: var(--navy);">
+                Replay course
+              </button>
+              <button class="start-cta" data-go="map" style="margin: 0; background: transparent; color: white; box-shadow: none; border: 1px solid var(--line-strong);">
+                See branching map
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─────────── SCENE 11 · BRANCHING MAP (reference) ─────────── -->
+    <section class="scene" data-scene="map" data-screen-label="11 Branching Map">
+      <div class="scene-inner">
+        <div class="eyebrow">Reference</div>
+        <h2 style="margin-top: 6px;">Branching map · The Missing Package</h2>
+        <p style="max-width: 60ch; margin-top: 10px;">Every choice routes to a coaching response. Suboptimal paths stay open, learners can recover without dead-ending.</p>
+
+        <div class="map-card">
+          <div class="map-svg-wrap">
+            <!-- SVG branching diagram -->
+            <svg viewBox="0 0 1100 520" width="100%" style="min-width: 980px; display: block;" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+                  <path d="M0,0 L10,5 L0,10 z" fill="#494CCC"/>
+                </marker>
+                <marker id="arrR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+                  <path d="M0,0 L10,5 L0,10 z" fill="#ef6a6a"/>
+                </marker>
+                <marker id="arrY" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+                  <path d="M0,0 L10,5 L0,10 z" fill="#F8C784"/>
+                </marker>
+              </defs>
+
+              <!-- step lanes -->
+              <g font-family="Roboto" font-size="11" font-weight="700" fill="#494CCC" letter-spacing="2" text-anchor="middle">
+                <text x="110" y="22">STEP 1 · IDENTIFY</text>
+                <text x="370" y="22">STEP 2 · COMPLAINT</text>
+                <text x="640" y="22">STEP 3 · SOLUTION</text>
+                <text x="930" y="22">STEP 4 · FOLLOW-UP</text>
+              </g>
+              <g stroke="#e6e8f5" stroke-dasharray="4 5">
+                <line x1="240" y1="40" x2="240" y2="500" />
+                <line x1="510" y1="40" x2="510" y2="500" />
+                <line x1="780" y1="40" x2="780" y2="500" />
+              </g>
+
+              <!-- Step 1 nodes -->
+              <g>
+                <rect x="20" y="60" width="200" height="56" rx="10" fill="#14B8AD" />
+                <text x="120" y="84" text-anchor="middle" font-family="Roboto" font-size="13" font-weight="700" fill="#202366">Verify tracking #</text>
+                <text x="120" y="102" text-anchor="middle" font-family="Roboto" font-size="11" fill="#0b0c2a" opacity=".75">Optimal · proceed</text>
+
+                <rect x="20" y="180" width="200" height="56" rx="10" fill="#fff3df" stroke="#F8C784" />
+                <text x="120" y="204" text-anchor="middle" font-family="Roboto" font-size="13" font-weight="700" fill="#202366">Ask what the item was</text>
+                <text x="120" y="222" text-anchor="middle" font-family="Roboto" font-size="11" fill="#0b0c2a" opacity=".75">Partial · coach + retry</text>
+
+                <rect x="20" y="300" width="200" height="56" rx="10" fill="#fde2e2" stroke="#ef6a6a" />
+                <text x="120" y="324" text-anchor="middle" font-family="Roboto" font-size="13" font-weight="700" fill="#202366">Offer refund first</text>
+                <text x="120" y="342" text-anchor="middle" font-family="Roboto" font-size="11" fill="#0b0c2a" opacity=".75">Poor · coach + retry</text>
+              </g>
+
+              <!-- Step 2 nodes -->
+              <g>
+                <rect x="270" y="60" width="220" height="56" rx="10" fill="#14B8AD" />
+                <text x="380" y="84" text-anchor="middle" font-family="Roboto" font-size="13" font-weight="700" fill="#202366">Wrong address (root cause)</text>
+                <text x="380" y="102" text-anchor="middle" font-family="Roboto" font-size="11" fill="#0b0c2a" opacity=".75">Evidence-based · proceed</text>
+
+                <rect x="270" y="180" width="220" height="56" rx="10" fill="#fde2e2" stroke="#ef6a6a" />
+                <text x="380" y="204" text-anchor="middle" font-family="Roboto" font-size="13" font-weight="700" fill="#202366">Lost in transit</text>
+                <text x="380" y="222" text-anchor="middle" font-family="Roboto" font-size="11" fill="#0b0c2a" opacity=".75">Contradicts data · coach</text>
+
+                <rect x="270" y="300" width="220" height="56" rx="10" fill="#fde2e2" stroke="#ef6a6a" />
+                <text x="380" y="324" text-anchor="middle" font-family="Roboto" font-size="13" font-weight="700" fill="#202366">Weather delay</text>
+                <text x="380" y="342" text-anchor="middle" font-family="Roboto" font-size="11" fill="#0b0c2a" opacity=".75">No alerts logged · coach</text>
+              </g>
+
+              <!-- Step 3 nodes -->
+              <g>
+                <rect x="540" y="60" width="220" height="56" rx="10" fill="#14B8AD" />
+                <text x="650" y="84" text-anchor="middle" font-family="Roboto" font-size="13" font-weight="700" fill="#202366">Investigation + confirm</text>
+                <text x="650" y="102" text-anchor="middle" font-family="Roboto" font-size="11" fill="#0b0c2a" opacity=".75">Optimal · proceed</text>
+
+                <rect x="540" y="180" width="220" height="56" rx="10" fill="#fff3df" stroke="#F8C784" />
+                <text x="650" y="204" text-anchor="middle" font-family="Roboto" font-size="13" font-weight="700" fill="#202366">Refund immediately</text>
+                <text x="650" y="222" text-anchor="middle" font-family="Roboto" font-size="11" fill="#0b0c2a" opacity=".75">Suboptimal · CSAT ↓ slightly</text>
+
+                <rect x="540" y="300" width="220" height="56" rx="10" fill="#fde2e2" stroke="#ef6a6a" />
+                <text x="650" y="324" text-anchor="middle" font-family="Roboto" font-size="13" font-weight="700" fill="#202366">Wait 48h / Mgr transfer</text>
+                <text x="650" y="342" text-anchor="middle" font-family="Roboto" font-size="11" fill="#0b0c2a" opacity=".75">Poor · coach + retry</text>
+              </g>
+
+              <!-- Step 4 nodes -->
+              <g>
+                <rect x="810" y="60" width="240" height="56" rx="10" fill="#14B8AD" />
+                <text x="930" y="84" text-anchor="middle" font-family="Roboto" font-size="13" font-weight="700" fill="#202366">Email + timeline</text>
+                <text x="930" y="102" text-anchor="middle" font-family="Roboto" font-size="11" fill="#0b0c2a" opacity=".75">Optimal · close loop</text>
+
+                <rect x="810" y="180" width="240" height="56" rx="10" fill="#fde2e2" stroke="#ef6a6a" />
+                <text x="930" y="204" text-anchor="middle" font-family="Roboto" font-size="13" font-weight="700" fill="#202366">Close ticket / wait for callback</text>
+                <text x="930" y="222" text-anchor="middle" font-family="Roboto" font-size="11" fill="#0b0c2a" opacity=".75">Poor · coach + retry</text>
+              </g>
+
+              <!-- Connectors S1 -> S2 -->
+              <path d="M220 88 C 250 88, 250 88, 270 88" fill="none" stroke="#494CCC" stroke-width="2" marker-end="url(#arr)"/>
+              <path d="M220 208 C 245 208, 245 90, 270 90" fill="none" stroke="#F8C784" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arrY)"/>
+              <path d="M220 328 C 245 328, 245 92, 270 92" fill="none" stroke="#ef6a6a" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arrR)"/>
+
+              <!-- Connectors S2 -> S3 -->
+              <path d="M490 88 C 520 88, 520 88, 540 88" fill="none" stroke="#494CCC" stroke-width="2" marker-end="url(#arr)"/>
+              <path d="M490 208 C 515 208, 515 90, 540 90" fill="none" stroke="#ef6a6a" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arrR)"/>
+              <path d="M490 328 C 515 328, 515 92, 540 92" fill="none" stroke="#ef6a6a" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arrR)"/>
+
+              <!-- Connectors S3 -> S4 -->
+              <path d="M760 88 C 790 88, 790 88, 810 88" fill="none" stroke="#494CCC" stroke-width="2" marker-end="url(#arr)"/>
+              <path d="M760 208 C 785 208, 785 92, 810 92" fill="none" stroke="#F8C784" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arrY)"/>
+              <path d="M760 328 C 785 328, 785 94, 810 94" fill="none" stroke="#ef6a6a" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arrR)"/>
+
+              <!-- Recovery loops -->
+              <text x="550" y="430" font-family="Roboto" font-size="12" fill="#0b0c2a" opacity=".7" text-anchor="middle">Suboptimal &amp; poor branches loop back with coaching, no dead ends.</text>
+
+              <!-- Legend -->
+              <g transform="translate(20,440)">
+                <rect width="260" height="60" rx="10" fill="#f6f7fb"/>
+                <circle cx="20" cy="20" r="6" fill="#14B8AD"/><text x="34" y="24" font-family="Roboto" font-size="11" fill="#0b0c2a">Optimal · advances + +CSAT/Eff/Acc</text>
+                <circle cx="20" cy="40" r="6" fill="#F8C784"/><text x="34" y="44" font-family="Roboto" font-size="11" fill="#0b0c2a">Partial · coaching, soft deductions</text>
+                <circle cx="200" cy="20" r="6" fill="#ef6a6a"/><text x="214" y="24" font-family="Roboto" font-size="11" fill="#0b0c2a">Poor · retry</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============== FOOTER ============== -->
+  <footer class="footer">
+    <div class="crumbs" id="crumbs"></div>
+    <div style="display:flex; align-items:center; gap: 12px;">
+      <button class="ghost" id="btnBack">← Back</button>
+      <button id="btnNext">Next →</button>
+    </div>
+  </footer>
+</div>
+
+<script>
+/* =====================================================
+   FedPak Help Desk eLearning - controller
+   ===================================================== */
+
+const SCENES = [
+  { id: "welcome",    title: "Welcome",         crumb: "Welcome" },
+  { id: "objectives", title: "Learning objectives", crumb: "Objectives" },
+  { id: "overview",   title: "Workflow overview",   crumb: "Overview" },
+  { id: "sim1",       title: "Sim · Identify",  crumb: "Sim 1" },
+  { id: "sim2",       title: "Sim · Complaint", crumb: "Sim 2" },
+  { id: "sim3",       title: "Sim · Solution",  crumb: "Sim 3" },
+  { id: "sim4",       title: "Sim · Follow-up", crumb: "Sim 4" },
+  { id: "practice",   title: "Independent practice", crumb: "Practice" },
+  { id: "kc",         title: "Knowledge check", crumb: "Knowledge check" },
+  { id: "summary",    title: "Summary",         crumb: "Summary" },
+  { id: "map",        title: "Branching map",   crumb: "Map" },
+];
+
+let current = 0;
+
+// per-step gating: have you made an OPTIMAL choice (after possibly retrying)?
+const stepStatus = { sim1: false, sim2: false, sim3: false, sim4: false };
+
+// scoring meters (0-100)
+const meters = { cs: 70, eff: 70, acc: 70 };
+
+// knowledge check
+const KC = [
+  {
+    scenario: "<b>Aaron in Phoenix</b> reports his package is marked Delivered but he can't find it. He's already filed a claim through his credit card.",
+    q: "What's the right opening move?",
+    choices: [
+      { text: "Confirm the tracking number, pull the ticket, and ask Aaron where he last looked.", correct: true,  feedback: "Yes, verify identity first, then gather context. The credit-card claim is information, not a reason to skip Step 1." },
+      { text: "Refer him to his credit card company since he already filed a claim.", correct: false, feedback: "We don't punt our investigation. The cardholder claim and FedPak's are independent, start with the tracking number and work the case." },
+      { text: "Offer a $25 credit immediately to keep him from churning.", correct: false, feedback: "Credits are a tool, not a replacement for diagnosis. Confirm tracking first; the right resolution may not need a credit at all." },
+    ],
+  },
+  {
+    scenario: "<b>Maria's</b> tracking shows Delivered to her front door 3 hours ago. The driver's photo shows a porch with terracotta tiles. Maria says her porch is concrete with a green welcome mat.",
+    q: "Best diagnosis from this evidence?",
+    choices: [
+      { text: "Wrong-address delivery, the photo doesn't match Maria's porch.", correct: true, feedback: "Right. The porch photo is one of the strongest signals we have, when it doesn't match the customer's description, treat it as a wrong-address delivery and open the investigation." },
+      { text: "Package theft, assume someone took it from her porch.", correct: false, feedback: "There's no evidence yet that the package reached Maria's porch at all. Don't classify as theft until the drop location is confirmed." },
+      { text: "Weather damage, terracotta tiles suggest rain pooling.", correct: false, feedback: "The data we have points at location, not condition. Don't invent a cause that the system isn't showing you." },
+    ],
+  },
+  {
+    scenario: "<b>Devon</b> ordered a high-value item; it's now 4 days late, sitting at a hub. Investigation is open. He calls daily for updates.",
+    q: "Most effective follow-up plan?",
+    choices: [
+      { text: "Schedule a daily status email with concrete next-step dates and call him only if status changes.", correct: true, feedback: "Excellent. Proactive written updates with timelines reduce inbound contacts and protect the relationship, exactly the Step 4 pattern." },
+      { text: "Tell Devon to stop calling and wait for an automated update.", correct: false, feedback: "This shifts effort onto the customer and damages trust. Step 4 is about US closing the loop, not telling them to stop reaching out." },
+      { text: "Issue a refund now and close the ticket.", correct: false, feedback: "The investigation is open, closing prematurely loses the chance to recover the package. A refund without resolution is the costly path." },
+    ],
+  },
+];
+
+const COACHING = {
+  /* Step 1 */
+  "optimal-s1": {
+    cls: "optimal", title: "Verified, case is open.",
+    body: "Tracking confirms Jane Doe and surfaces the delivery record. You now have the data you need to investigate. CSAT and Accuracy go up because Jane feels heard and the ticket is correctly anchored.",
+    delta: { cs: +5, eff: +6, acc: +8 }, advance: true,
+  },
+  "partial-s1": {
+    cls: "partial", title: "Useful, but it's not the entry point.",
+    body: "Knowing what was inside helps later (claim valuation, redelivery), but it doesn't open the right ticket. Without the tracking number, you risk working from memory or asking the same questions twice. Try again, what unlocks the case file?",
+    delta: { cs: -3, eff: -5, acc: -2 }, advance: false, retry: true,
+  },
+  "poor-s1": {
+    cls: "poor", title: "Refunds aren't a substitute for diagnosis.",
+    body: "Offering money first feels like care, but it skips verification entirely. If Jane is calling about the wrong tracking number, or the package is in fact recoverable, you've made a costly decision before having the facts. Recover this turn: confirm the tracking number first.",
+    delta: { cs: -8, eff: -10, acc: -12 }, advance: false, retry: true,
+  },
+
+  /* Step 2 */
+  "optimal-s2": {
+    cls: "optimal", title: "Right call, the data points to the wrong address.",
+    body: "Drop pin (4421) doesn't match Jane's address (4412), and the porch photo doesn't match her home. Two independent signals make this a confident diagnosis, not a guess. Move to resolution.",
+    delta: { cs: +4, eff: +5, acc: +10 }, advance: true,
+  },
+  "poor-s2-lost": {
+    cls: "poor", title: "Status reads Delivered, it didn't go missing in transit.",
+    body: "When tracking shows a delivery scan, a porch photo, and a drop pin, the package physically arrived at a doorstep. Choosing 'lost in transit' ignores three pieces of evidence. Re-examine the timestamp + map.",
+    delta: { cs: -3, eff: -6, acc: -8 }, advance: false, retry: true,
+  },
+  "poor-s2-weather": {
+    cls: "poor", title: "There are no weather alerts on this route.",
+    body: "Weather is a fast, common excuse, and that's why it's risky to assume. The route status panel says 'no weather alerts'. Trust the data over the narrative. Re-check the address mismatch.",
+    delta: { cs: -2, eff: -5, acc: -6 }, advance: false, retry: true,
+  },
+
+  /* Step 3 */
+  "optimal-s3": {
+    cls: "optimal", title: "Right resolution for a wrong-address case.",
+    body: "Opening the investigation lets the driver retrace the drop and attempt retrieval before we spend money. Confirming Jane's correct address now also prevents the same error on redelivery. This is the highest-accuracy, lowest-regret path.",
+    delta: { cs: +5, eff: +5, acc: +10 }, advance: true,
+  },
+  "partial-s3": {
+    cls: "partial", title: "Generous, but premature.",
+    body: "Jumping straight to a refund 'solves' Jane today, but the package may still be recoverable from 4421 N. Maple. We've also left the address typo unfixed for next time. Refunds belong AFTER investigation if the package isn't recovered. Try again.",
+    delta: { cs: +1, eff: -4, acc: -6 }, advance: false, retry: true,
+  },
+  "poor-s3-wait": {
+    cls: "poor", title: "Waiting changes nothing here.",
+    body: "The status is already 'Delivered'. There's no in-transit window for a package to magically appear. Asking Jane to wait pushes the problem onto her and damages CSAT. Pick the action that recovers the package.",
+    delta: { cs: -8, eff: -6, acc: -8 }, advance: false, retry: true,
+  },
+  "poor-s3-mgr": {
+    cls: "poor", title: "This case is in your authority.",
+    body: "Wrong-address investigations don't require a manager. Escalating signals to Jane that you can't help, and slows the resolution. Reserve transfers for refund amounts above your cap or repeated escalations.",
+    delta: { cs: -4, eff: -10, acc: -3 }, advance: false, retry: true,
+  },
+
+  /* Step 4 */
+  "optimal-s4": {
+    cls: "optimal", title: "Loop closed.",
+    body: "Email gives Jane a written record, the timeline sets a clear expectation, and the next-step date prevents the 'when will I hear back?' callback. This single message reliably reduces repeat contacts on this case type by ~40%.",
+    delta: { cs: +6, eff: +8, acc: +5 }, advance: true,
+  },
+  "poor-s4-close": {
+    cls: "poor", title: "Closing without communicating breaks trust.",
+    body: "Ticket systems are for us, not for Jane. If she has no message to refer to, her next move is another inbound call, adding cost and frustration. Don't make customers be their own ticketing system.",
+    delta: { cs: -10, eff: -4, acc: -2 }, advance: false, retry: true,
+  },
+  "poor-s4-wait": {
+    cls: "poor", title: "Reactive isn't a strategy.",
+    body: "Waiting for Jane to call back puts the labor on her. It also tells her implicitly: 'we're not tracking this for you'. Step 4 is proactive, get ahead of the next question.",
+    delta: { cs: -8, eff: -5, acc: -3 }, advance: false, retry: true,
+  },
+
+  /* Practice */
+  "practice-optimal": {
+    cls: "good", title: "That's the move.",
+    body: "Marcus is upset, but the right first action is the same as always: verify identity, read the data, then act. The hub status + ETA reliability tell you whether to redirect, escalate to delivery exception, or open an investigation. Money decisions come AFTER the diagnosis.",
+    delta: { cs: +5, eff: +6, acc: +8 },
+  },
+  "practice-partial": {
+    cls: "warn", title: "Generous, but you skipped diagnosis.",
+    body: "A service credit may be appropriate later, but issuing it before checking the hub status sets a precedent that 'every late ticket = $20 credit'. Marcus's real ask was 'what can you actually do?', that requires data, then action, then the credit if warranted.",
+    delta: { cs: +1, eff: -3, acc: -4 },
+  },
+  "practice-poor-refund": {
+    cls: "bad", title: "A refund doesn't deliver the wedding gift.",
+    body: "Marcus's stated need is the package by Saturday, not the money back. A refund here solves a problem he didn't ask you to solve, while leaving the time-critical one untouched. Diagnose first; if the package can still arrive in time, that's the real win.",
+    delta: { cs: -6, eff: -8, acc: -10 },
+  },
+  "practice-poor-escalate": {
+    cls: "bad", title: "Escalation is a tool, not a default.",
+    body: "Three days late with no diagnosis doesn't yet require a manager, it requires a Step 2 investigation. Escalating tells Marcus the agent on the line couldn't help, which damages confidence. Pull the hub status first.",
+    delta: { cs: -3, eff: -8, acc: -4 },
+  },
+};
+
+/* ---------- Renderers ---------- */
+function renderProgress() {
+  const total = SCENES.length;
+  const pct = Math.round((current / (total - 1)) * 100);
+  document.getElementById("progressBar").style.width = pct + "%";
+  document.getElementById("progressText").textContent = pct + "%";
+  document.getElementById("topModuleName").textContent = SCENES[current].title;
+}
+
+function renderCrumbs() {
+  const c = document.getElementById("crumbs");
+  // show only the linear 7-section spine, not the map
+  const spine = ["welcome", "objectives", "overview", "sim1", "kc", "summary"];
+  const labels = { welcome: "Welcome", objectives: "Objectives", overview: "Overview", sim1: "Simulation", kc: "Knowledge", summary: "Summary" };
+  c.innerHTML = spine.map(id => {
+    const isActive = id === SCENES[current].id ||
+      (id === "sim1" && ["sim1","sim2","sim3","sim4","practice"].includes(SCENES[current].id));
+    return `<span class="crumb ${isActive ? "active" : ""}">${labels[id]}</span>`;
+  }).join('<span style="color: rgba(11,12,42,.25);">·</span>');
+}
+
+function renderStepper(simIndex /* 1..4 */) {
+  document.querySelectorAll('.stepper').forEach(el => {
+    const step = parseInt(el.dataset.step, 10);
+    const labels = ["Identify","Complaint","Solution","Follow-Up"];
+    let html = "";
+    for (let i = 1; i <= 4; i++) {
+      const cls = i < step ? "done" : i === step ? "current" : "";
+      html += `<div class="node ${cls}"><div class="circle">${i < step ? '✓' : i}</div><div class="label">${labels[i-1]}</div></div>`;
+      if (i < 4) {
+        html += `<div class="line ${i < step ? 'done' : ''}"></div>`;
+      }
+    }
+    el.innerHTML = html;
+  });
+}
+
+function renderMeters(targetIds = ["meters1","meters2","meters3","meters4","metersFinal"]) {
+  const tpl = (m) => `
+    <div class="meter cs"><div class="name">CSAT</div><div class="val">${Math.round(m.cs)}</div><div class="bar"><div class="fill" style="width:${Math.max(0,Math.min(100,m.cs))}%"></div></div></div>
+    <div class="meter eff"><div class="name">Efficiency</div><div class="val">${Math.round(m.eff)}</div><div class="bar"><div class="fill" style="width:${Math.max(0,Math.min(100,m.eff))}%"></div></div></div>
+    <div class="meter acc"><div class="name">Accuracy</div><div class="val">${Math.round(m.acc)}</div><div class="bar"><div class="fill" style="width:${Math.max(0,Math.min(100,m.acc))}%"></div></div></div>
+  `;
+  targetIds.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = tpl(meters);
+  });
+}
+
+/* ---------- Navigation ---------- */
+function goTo(sceneId) {
+  const idx = SCENES.findIndex(s => s.id === sceneId);
+  if (idx < 0) return;
+  current = idx;
+  document.querySelectorAll('.scene').forEach(s => {
+    s.classList.toggle('active', s.dataset.scene === sceneId);
+    if (s.dataset.scene === sceneId) s.scrollTop = 0;
+  });
+  renderProgress();
+  renderCrumbs();
+  renderMeters();
+  updateCaseRefVisibility();
+
+  // step-specific render
+  if (sceneId.startsWith("sim")) {
+    const stepIdx = parseInt(sceneId.replace("sim",""), 10);
+    renderStepper(stepIdx);
+  }
+  if (sceneId === "summary") finalizeSummary();
+  if (sceneId === "kc" && !document.getElementById("kcContainer").innerHTML.trim()) renderKC();
+}
+
+document.getElementById("btnNext").addEventListener("click", () => {
+  const cur = SCENES[current].id;
+  // sim gating: must complete the optimal path before advancing
+  if (cur.startsWith("sim") && !stepStatus[cur]) {
+    flashGate(cur);
+    return;
+  }
+  if (cur === "practice" && !window.__practiceAnswered) { flashGate("practice"); return; }
+  if (cur === "kc" && !window.__kcDone) { flashGate("kc"); return; }
+  // skip the "map" page in linear flow
+  let nextId = SCENES[Math.min(current + 1, SCENES.length - 1)].id;
+  if (nextId === "map") nextId = "summary";
+  goTo(nextId);
+});
+document.getElementById("btnBack").addEventListener("click", () => {
+  let prevId = SCENES[Math.max(current - 1, 0)].id;
+  if (prevId === "map") prevId = "summary";
+  goTo(prevId);
+});
+document.body.addEventListener("click", (e) => {
+  const t = e.target.closest("[data-go]");
+  if (t) { e.preventDefault(); goTo(t.dataset.go); }
+});
+
+function flashGate(sceneId) {
+  const note = document.createElement("div");
+  note.textContent = "Make the optimal decision in this step before continuing.";
+  Object.assign(note.style, {
+    position: "fixed", bottom: "76px", right: "24px",
+    background: "#ef6a6a", color: "white", padding: "10px 16px", borderRadius: "10px",
+    fontFamily: "Roboto", fontSize: "13px", fontWeight: "500",
+    boxShadow: "0 8px 24px rgba(239,106,106,.4)", zIndex: 1000,
+  });
+  document.body.appendChild(note);
+  setTimeout(() => note.remove(), 2400);
+}
+
+/* ---------- Sim choice handlers ---------- */
+function applyDelta(d) {
+  meters.cs  = Math.max(0, Math.min(100, meters.cs  + (d.cs  || 0)));
+  meters.eff = Math.max(0, Math.min(100, meters.eff + (d.eff || 0)));
+  meters.acc = Math.max(0, Math.min(100, meters.acc + (d.acc || 0)));
+  renderMeters();
+}
+
+function showCoach(targetId, msgKey, choiceEl) {
+  const c = COACHING[msgKey];
+  if (!c) return;
+  applyDelta(c.delta);
+  const target = document.getElementById(targetId);
+  const cls = c.cls;
+  const recoverBtn = c.retry ? `<button class="recover" data-recover="${targetId}">Try a different approach</button>` : "";
+  target.innerHTML = `
+    <div class="coach ${cls}">
+      <b>${c.title}</b>
+      <p>${c.body}</p>
+      ${recoverBtn}
+    </div>
+  `;
+  // mark choice
+  if (choiceEl) {
+    choiceEl.classList.add("selected", c.cls);
+    // lock siblings if optimal
+    if (c.advance) {
+      choiceEl.parentElement.querySelectorAll(".choice, .sol-option").forEach(el => el.classList.add("locked"));
+    }
+  }
+  if (c.advance) {
+    const sceneId = SCENES[current].id;
+    if (stepStatus.hasOwnProperty(sceneId)) stepStatus[sceneId] = true;
+    // auto-advance affordance
+    setTimeout(() => {
+      const btn = document.createElement("button");
+      btn.textContent = "Continue →";
+      btn.className = "start-cta";
+      btn.style.cssText = "margin-top: 14px; background: var(--teal); color: var(--navy); padding: 10px 18px; font-size: 14px;";
+      btn.addEventListener("click", () => {
+        const order = ["sim1","sim2","sim3","sim4","practice"];
+        const i = order.indexOf(sceneId);
+        if (i >= 0 && i < order.length - 1) goTo(order[i + 1]);
+      });
+      target.querySelector(".coach").appendChild(btn);
+    }, 200);
+  }
+}
+
+document.body.addEventListener("click", (e) => {
+  const choice = e.target.closest(".choice");
+  if (choice && !choice.classList.contains("locked")) {
+    const sceneId = SCENES[current].id;
+    const target = "coach-" + sceneId.replace("sim","s");
+    showCoach(target, choice.dataset.msg, choice);
+    return;
+  }
+  const recover = e.target.closest("[data-recover]");
+  if (recover) {
+    const tid = recover.dataset.recover;
+    const sceneId = "sim" + tid.replace("coach-s","");
+    document.getElementById(tid).innerHTML = "";
+    document.querySelectorAll(`#choices-${tid.replace("coach-","")} .choice`).forEach(el => {
+      el.classList.remove("selected","optimal","partial","poor","locked");
+    });
+    return;
+  }
+});
+
+/* ---------- Step 2 investigation tabs ---------- */
+document.getElementById("invTabs")?.addEventListener("click", (e) => {
+  const t = e.target.closest(".inv-tab");
+  if (!t) return;
+  t.classList.add("examined");
+});
+
+/* ---------- Step 3 solution + justify ---------- */
+let solSelection = null;
+document.getElementById("solOptions")?.addEventListener("click", (e) => {
+  const opt = e.target.closest(".sol-option");
+  if (!opt || opt.classList.contains("locked")) return;
+  document.querySelectorAll("#solOptions .sol-option").forEach(o => o.classList.remove("selected"));
+  opt.classList.add("selected");
+  solSelection = opt;
+  // when justification has text, allow confirm via clicking again, simplify: show confirm button under coach
+  showS3Confirm();
+});
+function showS3Confirm() {
+  let bar = document.getElementById("s3confirm");
+  if (!bar) {
+    bar = document.createElement("div");
+    bar.id = "s3confirm";
+    bar.style.cssText = "margin-top: 14px; display:flex; gap:10px; align-items: center;";
+    bar.innerHTML = `<button id="confirmS3" class="start-cta" style="margin:0; padding:10px 18px; font-size:14px; background: var(--cta); color: var(--navy);">Confirm resolution</button>
+                     <span style="color: rgba(255,255,255,.6); font-size:12px;">Type at least a few words of justification.</span>`;
+    document.querySelector(".justify-box").after(bar);
+    bar.querySelector("#confirmS3").addEventListener("click", () => {
+      const txt = (document.getElementById("justifyText").value || "").trim();
+      if (txt.length < 8) {
+        flashGate("sim3");
+        return;
+      }
+      if (!solSelection) return;
+      showCoach("coach-s3", solSelection.dataset.msg, solSelection);
+    });
+  }
+}
+
+/* ---------- Step 4 channel + tone ---------- */
+let chan = null, tone = null;
+function refreshEmail() {
+  const p = document.getElementById("emailPreview");
+  if (!p) return;
+  if (chan === "email") {
+    p.style.display = "block";
+    const empathy = tone === "empathetic"
+      ? `Hi Jane,\n\nI'm sorry for the worry this has caused, I know you needed this in time. Here's exactly what's happening now and when you'll hear from me again.`
+      : tone === "formal"
+        ? `Hello Jane Doe,\n\nThis email confirms the steps taken on tracking number FP484766352637.`
+        : tone === "reassuring"
+          ? `Hi Jane,\n\nWe're on this. I don't want to over-promise, but I do want you to know what's happening.`
+          : tone === "apologetic"
+            ? `Hi Jane,\n\nI am so, so sorry. I cannot apologize enough for this experience, please forgive us.`
+            : `Hi Jane,\n\n[Choose a tone above to preview the message.]`;
+    p.innerHTML = `<b>To: jane.doe@example.com</b>\n<b>Re: FedPak ticket FP484766352637, investigation opened</b>\n\n${empathy}\n\n<b>What's next:</b>\n• Driver retrace + retrieval attempt at 4421 N. Maple Ave by EOD tomorrow.\n• You'll get an update from me by 5pm CT tomorrow either way.\n• If recovery isn't possible, we'll arrange replacement or refund, your choice.\n\nThank you for your patience,\nA. Rivera · FedPak Help Desk`;
+  } else {
+    p.style.display = "none";
+  }
+}
+document.getElementById("channels")?.addEventListener("click", (e) => {
+  const b = e.target.closest(".chan");
+  if (!b) return;
+  document.querySelectorAll("#channels .chan").forEach(x => x.classList.remove("selected"));
+  b.classList.add("selected");
+  chan = b.dataset.chan;
+  refreshEmail();
+});
+document.getElementById("tones")?.addEventListener("click", (e) => {
+  const b = e.target.closest(".tone");
+  if (!b) return;
+  document.querySelectorAll("#tones .tone").forEach(x => x.classList.remove("selected"));
+  b.classList.add("selected");
+  tone = b.dataset.tone;
+  refreshEmail();
+});
+
+/* ---------- Practice ---------- */
+document.getElementById("practiceChoices")?.addEventListener("click", (e) => {
+  const b = e.target.closest(".pc");
+  if (!b || b.classList.contains("locked")) return;
+  const c = COACHING[b.dataset.msg];
+  if (!c) return;
+  applyDelta(c.delta);
+  document.querySelectorAll("#practiceChoices .pc").forEach(x => x.classList.add("locked"));
+  b.classList.add(c.cls === "good" ? "optimal-pick" : c.cls === "warn" ? "partial-pick" : "poor-pick");
+  document.getElementById("practiceFeedback").innerHTML =
+    `<div class="pc-feedback ${c.cls}"><b>${c.title}</b><p style="margin: 4px 0 0;">${c.body}</p></div>`;
+  window.__practiceAnswered = true;
+});
+
+/* ---------- Knowledge check ---------- */
+let kcAnswers = []; // boolean[] correctness
+function renderKC() {
+  const root = document.getElementById("kcContainer");
+  root.innerHTML = KC.map((q, i) => `
+    <div class="kc-card" data-idx="${i}">
+      <div class="row-between" style="margin-bottom: 12px;">
+        <h4 style="color: var(--indigo);">Question ${i + 1} of ${KC.length}</h4>
+        <span class="pill" style="background: rgba(73,76,204,.12); color: var(--indigo); border-color: rgba(73,76,204,.3);">Scenario</span>
+      </div>
+      <div class="kc-scenario">${q.scenario}</div>
+      <div class="kc-q">${q.q}</div>
+      <div class="kc-choices">
+        ${q.choices.map((ch, ci) => `
+          <button class="kc-choice" data-q="${i}" data-c="${ci}" data-correct="${ch.correct}">${ch.text}</button>
+        `).join("")}
+      </div>
+      <div class="kc-feedback-slot"></div>
+    </div>
+  `).join("");
+
+  root.addEventListener("click", (e) => {
+    const b = e.target.closest(".kc-choice");
+    if (!b) return;
+    const card = b.closest(".kc-card");
+    if (card.dataset.locked === "true") return;
+    const qi = parseInt(b.dataset.q, 10);
+    const ci = parseInt(b.dataset.c, 10);
+    const ch = KC[qi].choices[ci];
+    card.querySelectorAll(".kc-choice").forEach(x => x.classList.add("locked"));
+    b.classList.add(ch.correct ? "correct" : "incorrect");
+    card.querySelector(".kc-feedback-slot").innerHTML =
+      `<div class="kc-feedback ${ch.correct ? "good" : "bad"}">${ch.feedback}</div>`;
+    card.dataset.locked = "true";
+    kcAnswers[qi] = !!ch.correct;
+    if (ch.correct) applyDelta({ cs: +2, eff: +2, acc: +3 });
+    else applyDelta({ cs: -1, eff: -1, acc: -3 });
+    if (kcAnswers.filter(v => v !== undefined).length === KC.length) {
+      const score = kcAnswers.filter(Boolean).length;
+      window.__kcDone = true;
+      document.getElementById("kcSummary").style.display = "block";
+      document.getElementById("kcSummary").innerHTML = `
+        <div class="kc-card" style="background: var(--navy); color: white; border: 0;">
+          <div class="row-between">
+            <div>
+              <h4 style="color: var(--teal); margin-bottom: 6px;">Knowledge check complete</h4>
+              <h3 style="color: white;">You scored ${score} / ${KC.length}</h3>
+              <p style="color: rgba(255,255,255,.7); font-size: 13px; margin-top: 6px;">${score === KC.length
+                ? "Perfect, every answer matched the playbook."
+                : score === 2
+                  ? "Solid. One miss is a great revision target before you go live."
+                  : "Some gaps to close. Replay the simulation, the patterns repeat."}</p>
+            </div>
+            <button class="start-cta" data-go="summary" style="margin:0; background: var(--cta); color: var(--navy); padding: 10px 16px; font-size: 14px;">Continue to summary →</button>
+          </div>
+        </div>
+      `;
+    }
+  }, { once: false });
+}
+
+/* ---------- Summary finalization ---------- */
+function finalizeSummary() {
+  renderMeters(["metersFinal"]);
+  const avg = (meters.cs + meters.eff + meters.acc) / 3;
+  document.getElementById("finalScore").textContent = Math.round(avg);
+  const lab = avg >= 88 ? "FedPak-ready · ship it"
+            : avg >= 75 ? "Solid · one more rep recommended"
+            : avg >= 60 ? "Approaching ready · revisit Steps 2 & 3"
+            : "Replay the simulation before going live";
+  document.getElementById("finalLabel").textContent = lab;
+}
+
+/* ---------- Init ---------- */
+renderProgress();
+renderCrumbs();
+renderMeters();
+renderStepper(1);
+
+/* ---------- Case reference card + Tweaks ---------- */
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "showRef": true,
+  "placement": "floating",
+  "customerName": "Jane Doe",
+  "tracking": "FP484766352637",
+  "status": "Delivered",
+  "location": "Chicago, IL",
+  "strict": true
+}/*EDITMODE-END*/;
+
+const tweaks = { ...TWEAK_DEFAULTS };
+
+function persistTweaks(patch) {
+  Object.assign(tweaks, patch);
+  try { window.parent.postMessage({ type: "__edit_mode_set_keys", edits: patch }, "*"); } catch(_) {}
+}
+
+function initials(name) {
+  return (name || "").trim().split(/\s+/).map(s => s[0] || "").slice(0, 2).join("").toUpperCase() || "-";
+}
+
+function applyCustomerEverywhere() {
+  // case reference card
+  document.getElementById("caseName").textContent = tweaks.customerName;
+  document.getElementById("caseTracking").textContent = tweaks.tracking;
+  document.getElementById("caseStatus").textContent = tweaks.status;
+  document.getElementById("caseLocation").textContent = tweaks.location;
+  document.getElementById("caseAvatar").textContent = initials(tweaks.customerName);
+
+  // sim header strips, rebuild via data attributes
+  document.querySelectorAll("[data-tw-name]").forEach(el => el.textContent = tweaks.customerName);
+  document.querySelectorAll("[data-tw-tracking]").forEach(el => el.textContent = tweaks.tracking);
+  document.querySelectorAll("[data-tw-initials]").forEach(el => el.textContent = initials(tweaks.customerName));
+
+  // welcome ticket card subtitle (Tracking · ID)
+  const wt = document.getElementById("welcomeTracking");
+  if (wt) wt.textContent = `Tracking · ${tweaks.tracking}`;
+}
+
+function updateCaseRefVisibility() {
+  const ref = document.getElementById("caseRef");
+  const sceneId = SCENES[current].id;
+  const onSim = sceneId.startsWith("sim") || sceneId === "practice";
+  const show = tweaks.showRef && onSim;
+
+  // remove from any inline mounts so we can place it cleanly
+  if (ref.parentElement && ref.parentElement.id && ref.parentElement.id.startsWith("inlineRef-")) {
+    ref.parentElement.removeChild(ref);
+    document.body.appendChild(ref);
+  }
+  ref.classList.remove("inline","visible");
+  if (!show) return;
+
+  if (tweaks.placement === "inline" && sceneId.startsWith("sim")) {
+    const slot = document.querySelector(`[data-scene="${sceneId}"] .scene-inner`);
+    if (slot) {
+      // create a wrapper at top-right of the scene
+      let host = slot.querySelector(`#inlineRef-${sceneId}`);
+      if (!host) {
+        host = document.createElement("div");
+        host.id = `inlineRef-${sceneId}`;
+        host.style.cssText = "max-width: 360px; margin: 0 0 14px auto;";
+        slot.insertBefore(host, slot.firstChild);
+      }
+      host.appendChild(ref);
+      ref.classList.add("inline","visible");
+      return;
+    }
+  }
+  ref.classList.add("visible");
+}
+
+/* Copy-to-clipboard on the reference card */
+document.getElementById("caseCopy").addEventListener("click", async () => {
+  const btn = document.getElementById("caseCopy");
+  const lab = document.getElementById("caseCopyLabel");
+  try {
+    await navigator.clipboard.writeText(tweaks.tracking);
+    btn.classList.add("copied"); lab.textContent = "Copied ✓";
+  } catch {
+    // fallback: select-and-prompt
+    lab.textContent = tweaks.tracking;
+    btn.classList.add("copied");
+  }
+  setTimeout(() => { btn.classList.remove("copied"); lab.textContent = "Copy tracking #"; }, 1600);
+});
+
+/* Pre-fill the Step 1 tracking input on focus by clicking the case ref */
+document.getElementById("caseTracking").addEventListener("click", () => {
+  const inp = document.getElementById("trackInput");
+  if (inp) inp.value = tweaks.tracking;
+});
+
+/* ---------- Tweaks panel wiring ---------- */
+const fab = document.getElementById("twkFab");
+const panel = document.getElementById("twkPanel");
+
+function openPanel() { panel.classList.add("open"); document.body.classList.add("twk-open"); fab.classList.remove("visible"); }
+function closePanel() {
+  panel.classList.remove("open");
+  document.body.classList.remove("twk-open");
+  fab.classList.add("visible");
+  try { window.parent.postMessage({ type: "__edit_mode_dismissed" }, "*"); } catch(_) {}
+}
+
+fab.addEventListener("click", openPanel);
+document.getElementById("twkClose").addEventListener("click", closePanel);
+
+/* Host protocol, register listener BEFORE announcing availability */
+window.addEventListener("message", (e) => {
+  const t = e.data && e.data.type;
+  if (t === "__activate_edit_mode") { fab.classList.add("visible"); openPanel(); }
+  if (t === "__deactivate_edit_mode") { panel.classList.remove("open"); document.body.classList.remove("twk-open"); fab.classList.remove("visible"); }
+});
+try { window.parent.postMessage({ type: "__edit_mode_available" }, "*"); } catch(_) {}
+
+/* Toggle helpers */
+function bindToggle(id, key) {
+  const el = document.getElementById(id);
+  function paint() { el.classList.toggle("on", !!tweaks[key]); }
+  el.addEventListener("click", () => {
+    const v = !tweaks[key];
+    persistTweaks({ [key]: v });
+    paint();
+    if (key === "showRef") updateCaseRefVisibility();
+  });
+  paint();
+}
+bindToggle("tg-showRef", "showRef");
+bindToggle("tg-strict",  "strict");
+
+/* Segmented (placement) */
+(function bindSeg() {
+  const seg = document.getElementById("seg-placement");
+  function paint() {
+    seg.querySelectorAll("button").forEach(b => b.classList.toggle("active", b.dataset.v === tweaks.placement));
+  }
+  seg.addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    persistTweaks({ placement: b.dataset.v });
+    paint();
+    updateCaseRefVisibility();
+  });
+  paint();
+})();
+
+/* Inputs */
+function bindInput(id, key, post = () => {}) {
+  const el = document.getElementById(id);
+  el.value = tweaks[key];
+  el.addEventListener("input", () => {
+    persistTweaks({ [key]: el.value });
+    post();
+  });
+}
+bindInput("in-name",     "customerName", applyCustomerEverywhere);
+bindInput("in-tracking", "tracking",     applyCustomerEverywhere);
+bindInput("in-status",   "status",       applyCustomerEverywhere);
+bindInput("in-location", "location",     applyCustomerEverywhere);
+
+/* Initial apply */
+applyCustomerEverywhere();
+updateCaseRefVisibility();
+
+/* Override gating to honor tweaks.strict */
+const _origNextHandler = document.getElementById("btnNext");
+// (we already bound the listener above; simplest patch: monkey-patch flashGate when strict is off)
+const _origFlashGate = flashGate;
+flashGate = function(sceneId) {
+  if (!tweaks.strict) {
+    // bypass, advance anyway
+    if (sceneId.startsWith("sim")) stepStatus[sceneId] = true;
+    if (sceneId === "practice") window.__practiceAnswered = true;
+    if (sceneId === "kc") window.__kcDone = true;
+    let nextId = SCENES[Math.min(current + 1, SCENES.length - 1)].id;
+    if (nextId === "map") nextId = "summary";
+    goTo(nextId);
+    return;
+  }
+  _origFlashGate(sceneId);
+};
+</script>
+
+</body>
+</html>
